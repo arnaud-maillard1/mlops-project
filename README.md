@@ -1,6 +1,6 @@
 # MLOps project - Continuous evaluation of a local LLM with LLM-as-a-judge
 
-This repository adds an MLOps layer to the local LLM we set up for Hugo and Arnaud's team, to evaluate and improve its answers continuously. Requests are traced in Langfuse, and a selection of them (problematic, well-rated and ordinary cases) feeds an annotated dataset. An LLM judge, validated against human labels, compares each new configuration (system prompt, parameters) with the one in production. The evaluation and comparison are automated in a CI pipeline, executed by a runner hosted on the server.
+This repository adds an MLOps layer to the local LLM we are setting up for Hugo and Arnaud's team, to evaluate and improve its answers continuously. Requests are traced in Langfuse, and a selection of them (problematic, well-rated and ordinary cases) feeds an annotated dataset. An LLM judge, validated against human labels, compares each new configuration (system prompt, parameters) with the one in production. The evaluation and comparison are automated in a CI pipeline, executed by a runner hosted on the server.
 
 ## Improvement loop
 

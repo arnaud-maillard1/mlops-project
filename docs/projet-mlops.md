@@ -10,72 +10,68 @@ Sans outillage, rien ne permettrait de savoir si ce LLM répond bien, si un chan
 
 **Évaluation continue d'un LLM local par LLM-as-a-judge.**
 
-Le cœur du projet est un LLM juge qui note automatiquement les réponses du LLM local selon des critères vérifiables. Sa fiabilité est contrôlée en le comparant à des notes humaines.
+L'idée est d'ajouter une couche MLOps au LLM local que nous mettons en place pour l'équipe de Hugo et Arnaud, afin d'évaluer et d'améliorer ses réponses en continu. Les requêtes sont tracées dans Langfuse, et une sélection d'entre elles (cas problématiques, bien évalués et ordinaires) alimente un dataset annoté. Un juge LLM, validé par rapport à des labels humains, compare chaque nouvelle configuration (prompt système, paramètres) à celle en production. L'évaluation et la comparaison sont automatisées dans un pipeline CI, exécuté par un runner hébergé sur le serveur.
 
-Le juge sera le LLM local lui-même, un LLM externe via API (sur données publiques uniquement), ou une combinaison des deux, selon les contraintes d'infrastructure et de temps. Nous sommes conscients que faire juger un modèle par lui-même n'est pas recommandé, car il tend à favoriser ses propres réponses : si nous retenons cette option, c'est un compromis assumé pour le cadre du cours, dont l'effet est mesuré contre les notes humaines.
+Le juge est le LLM local lui-même, appelé avec un prompt d'évaluation distinct. Nous savons que faire juger un modèle par lui-même n'est pas recommandé, car il tend à favoriser ses propres réponses. C'est un compromis assumé pour simplifier le projet : le modèle occupe les deux GPU, et en charger un second à côté n'est pas possible. Ce biais est mesuré par la validation du juge contre les notes humaines.
 
-Pour que cette évaluation soit exploitable, elle s'appuie sur trois briques MLOps :
+Afin de mieux illustrer l'explication, voici le workflow imaginé :
 
-- **Versioning** : tout ce qui influence une réponse est versionné : le serving, la version exacte du modèle, le prompt système et les paramètres de génération (température, longueur maximale), les prompts des juges et le dataset d'évaluation. Chaque score peut ainsi être relié à la configuration exacte qui a produit la réponse, et une évaluation peut être rejouée. Le code et les configurations sont dans Git ; les outils et la manière de versionner les données et les résultats d'expériences restent à définir.
-- **Monitoring** : chaque requête est tracée dans Langfuse avec la version de la configuration qui l'a produite et ses métriques de performance (latence, tokens). Le juge note aussi un échantillon des vraies requêtes des utilisateurs, pour suivre la qualité en production.
-- **Comparaison de versions** : quand on modifie le prompt ou les paramètres, à la main ou automatiquement avec DSPy, le juge note l'ancienne et la nouvelle version, et on garde la meilleure. La comparaison se fait sur le dataset : les deux versions sont notées sur exactement les mêmes documents.
+1. **Production** : les utilisateurs envoient des requêtes, le LLM répond avec la configuration actuelle (vN), et les utilisateurs peuvent évaluer chaque réponse (pouce levé ou baissé) avec un court commentaire.
+2. **Collecte** : la trace (entrée, réponse, version de la configuration) et l'évaluation sont stockées dans Langfuse. Une sélection de traces est effectuée régulièrement : pouces baissés, pouces levés et un échantillon de traces non évaluées.
+3. **Annotation** : les développeurs annotent les cas sélectionnés dans Langfuse selon des critères définis pour un cas d'usage précis (p. ex. cas d'usage : résumer un article scientifique ; critères : couverture, fidélité). Chaque critère reçoit la réponse OUI ou NON. L'ensemble des cas annotés forme alors un dataset.
+4. **Dataset** : le dataset est exporté sous forme de fichier figé et versionné, puis divisé en un ensemble d'entraînement et un ensemble de validation.
+5. **Validation du juge** : le juge évalue les cas annotés ; tant que son accord avec les labels humains n'est pas suffisant, les développeurs améliorent son prompt.
+6. **Amélioration** : à partir des erreurs de l'ensemble d'entraînement, une nouvelle configuration (vN+1 : prompt système et autres paramètres définis dans `params.yaml`) est rédigée à la main ou générée avec DSPy.
+7. **Évaluation (usage principal du juge LLM)** : vN et vN+1 répondent à l'ensemble de validation, et le juge validé à l'étape 5 évalue les réponses des deux versions.
+8. **Décision** : vN+1 passe en production, via une étape manuelle, uniquement si elle obtient de meilleurs résultats avec une différence significative. La boucle recommence ensuite à partir de la production.
+
+Ce projet de MLOps s'appuie donc sur ces piliers du MLOps :
+
+- **Versioning** : tout ce qui influence une réponse est versionné : le serving, la version exacte du modèle, le prompt système et les paramètres de génération (température, longueur maximale), les prompts des juges et le dataset d'évaluation. Chaque score peut ainsi être relié à la configuration exacte qui a produit la réponse, et une évaluation peut être rejouée. Le code et les configurations sont dans Git. Le détail est décrit en section 7.
+- **Monitoring** : chaque requête est tracée dans Langfuse avec la version de la configuration qui l'a produite et ses métriques de performance (latence, tokens). Les notes des utilisateurs (pouce et commentaire) y sont aussi enregistrées.
+- **Comparaison de versions** : quand on modifie le prompt ou les paramètres, à la main ou automatiquement avec DSPy, le juge note l'ancienne et la nouvelle version, et on garde la meilleure. La comparaison se fait sur le val set, dans les mêmes conditions (même dataset, même juge, même modèle) : les deux versions sont notées sur exactement les mêmes documents.
 
 ## 3. Use case et périmètre
 
-**Tâche : synthèse de documents techniques**, avec un format de sortie fixe commun à tous les documents.
+**Tâche : synthèse de documents techniques**
 
-| Source | Rôle | Juge possible |
-|---|---|---|
-| Articles scientifiques en accès libre, dans un domaine de l'équipe (analyse de mesures d'indentation ou orthodontie) | Cas principal, toutes les itérations | Local ou externe |
-| Documents techniques ou de processus internes | Test de généralisation (optionnel) | Local uniquement, chiffres agrégés seulement dans le rapport |
+Le dataset est constitué à partir de demandes de synthèse envoyées par l'équipe du projet MLOps via le chat, sur des articles scientifiques en accès libre d'un domaine de l'équipe (analyse de mesures d'indentation ou orthodontie). Ces requêtes suivent le même chemin que celles des utilisateurs : elles sont tracées dans Langfuse, puis sélectionnées et annotées. Les requêtes réelles des autres utilisateurs pourront compléter le dataset par la suite.
 
 L'évaluation porte sur des critères vérifiables (fidélité au document, présence des points clés, respect du format), pas sur le style, qui relève des préférences de chacun.
 
-## 4. Architecture et outils
+## 4. Outils
 
-```mermaid
-flowchart LR
-    G[Git<br/>code, configurations] --> V[vLLM en Docker<br/>LLM sur 2 GPU]
-    G --> L[Langfuse<br/>traces, versions, scores]
-    U[Utilisateurs /<br/>script de trafic] --> V
-    U -- traces --> L
-    L --> J[LLM juge<br/>local ou externe]
-    D[DSPy] -- nouvelles versions --> G
-```
- 
 | Outil | Rôle |
 |---|---|
-| Git | Versioning du code et des configurations |
+| Git | Versioning du code, de la configuration (`params.yaml`, prompts compris) et des datasets |
+| Runner CI auto-hébergé | Lancement automatique du pipeline sur le serveur |
 | Docker | Serving et stack reproductibles |
 | vLLM | Serving du modèle sur les deux GPU |
-| Langfuse (auto-hébergé) | Traces, versions actives des prompts et paramètres, dataset, scores, LLM-as-a-judge |
+| LiteLLM | Passerelle vers vLLM, envoi des traces à Langfuse |
+| Langfuse (auto-hébergé) | Traces, feedback des utilisateurs, annotation humaine, datasets, scores |
 | DSPy | Génération automatique de nouvelles versions du prompt |
-| LLM externe (API) | Juge sur données publiques (option) |
 
 ## 5. Itérations
 
 **Itération 1 — Déploiement et baseline** (présentée au séminaire)
-LLM déployé en Docker sur les deux GPU, configuration versionnée dans Git. Requêtes tracées dans Langfuse avec leurs versions. Premier prompt écrit à la main, premières mesures de performance.
+LLM déployé en Docker sur les deux GPU, configuration versionnée dans Git. Requêtes tracées dans Langfuse avec leurs versions, collecte des notes des utilisateurs. Premier prompt écrit à la main, premières mesures de performance.
 
 **Itération 2 — LLM juge**
-Constitution d'un dataset noté à la main, choix et configuration du juge, mesure de sa fiabilité par rapport aux notes humaines. Évaluation rejouable à partir d'une version donnée. Notation d'un échantillon des vraies requêtes.
+Constitution d'un dataset noté à la main, configuration du juge, mesure de sa fiabilité par rapport aux notes humaines. Évaluation rejouable à partir d'une version donnée.
 
 **Itération 3 — Comparaison de versions**
-Nouvelles versions du prompt et des paramètres, écrites à la main et générées avec DSPy, comparées à la version actuelle par le juge sur le dataset. La meilleure est gardée.
-
-**Itération 4 — Généralisation** (optionnelle)
-Application du juge et de la meilleure version aux documents internes.
+Nouvelles versions du prompt et des paramètres, écrites à la main ou générées avec DSPy, comparées à la version actuelle par le juge sur le val set. Évaluation automatisée par le runner CI ; la meilleure version passe en production par une étape manuelle.
 
 ## 6. Objectifs SMART
 
-**Objectif global :** d'ici la présentation finale (date), mettre en place un LLM juge fiable et reproductible, qui évalue automatiquement les synthèses du LLM local et permet de comparer deux versions de sa configuration. Les objectifs O1 à O4 en détaillent les critères de réussite.
+**Objectif global :** d'ici la présentation finale (*date*), mettre en place un LLM juge fiable et reproductible, qui évalue automatiquement les synthèses du LLM local et permet de comparer deux versions de sa configuration. Les objectifs O1 à O4 en détaillent les critères de réussite.
 
 | Objectif | Spécifique | Mesurable | Atteignable | Pertinent | Temporel |
 |---|---|---|---|---|---|
-| **O1 — Traçabilité** | Tracer les requêtes de la tâche de synthèse avec leur version (prompt, paramètres, modèle) | 100 % des requêtes tracées ; latence (p50 et p95) mesurée avec 4 utilisateurs simultanés simulés | Fonctionnalités natives de Langfuse et vLLM | Sans savoir quelle version a produit une réponse, aucune évaluation n'est exploitable | Séminaire (*date*) |
-| **O2 — Reproductibilité** | Reconstruire le système depuis une copie propre du dépôt et relancer l'évaluation | Reconstruction sans étape manuelle non documentée ; sur 3 exécutions de la même évaluation, le taux de réussite varie de 3 points au plus | Serving en Docker, configurations dans Git | Des résultats reproductibles sont comparables dans le temps | Mi-projet (*date*) |
-| **O3 — Évaluation fiable** | Mesurer l'accord entre le juge et les notes humaines | Accord d'au moins 80 % sur chaque critère, avec son intervalle de confiance | Critères simples et vérifiables, petit dataset noté par deux experts du domaine | Le juge est le cœur du projet : s'il n'est pas fiable, ses scores n'ont aucune valeur | Mi-projet (*date*) |
-| **O4 — Comparaison de versions** | Comparer au moins une nouvelle version à la version actuelle sur le dataset | Écart de taux de réussite et significativité statistique rapportés | Une seule comparaison, sur l'infrastructure déjà en place | Démontre l'usage du juge pour prendre une décision | Présentation finale (*date*) |
+| **O1 — Traçabilité** | Tracer les requêtes de la tâche de synthèse avec leur version (prompt, paramètres, modèle) et la note des utilisateurs | 100 % des requêtes tracées ; latence (p50 et p95) mesurée avec 4 utilisateurs simultanés simulés | Callback Langfuse natif de LiteLLM | Sans savoir quelle version a produit une réponse, aucune évaluation n'est exploitable | Séminaire (*date*) |
+| **O2 — Reproductibilité** | Reconstruire le système depuis une copie propre du dépôt et relancer l'évaluation | Reconstruction sans étape manuelle non documentée ; sur 3 exécutions de la même évaluation, le taux de réussite varie de 3 points au plus | Serving en Docker, configuration et datasets versionnés dans Git | Des résultats reproductibles sont comparables dans le temps | Mi-projet (*date*) |
+| **O3 — Évaluation fiable** | Mesurer l'accord entre le juge et les notes humaines | Accord d'au moins 80 % sur chaque critère, avec son intervalle de confiance | Critères binaires et vérifiables, petit dataset annoté par l'équipe | Le juge est le cœur du projet : s'il n'est pas fiable, ses scores n'ont aucune valeur | Mi-projet (*date*) |
+| **O4 — Comparaison automatisée** | Comparer au moins une nouvelle version à la version en production sur le val set, dans les mêmes conditions (dataset, juge, modèle) | Comparaison exécutée par le runner CI ; écart de taux de réussite et significativité statistique rapportés ; résultats stockés | Runner auto-hébergé sur le serveur existant ; pipeline qui réutilise le juge validé en O3 ; une seule comparaison exigée | Démontre l'usage du juge pour prendre une décision, de manière automatisée | Présentation finale (*date*) |
 
 ### Métriques utilisées
 
@@ -88,7 +84,61 @@ Application du juge et de la meilleure version aux documents internes.
 
 Les seuils sont des valeurs de départ, à ajuster une fois la baseline mesurée. Le gain de qualité obtenu est mesuré et rapporté comme résultat, mais n'est pas un objectif en soi.
 
-## 7. Livrables (kickoff)
+## 7. Versioning et automatisation
+
+### Ce qui est versionné
+
+Tout est versionné dans Git, sauf les résultats, dont le stockage reste à définir :
+
+| Élément | Où |
+|---|---|
+| Code du pipeline et de la CI | `eval/`, `.github/workflows/` |
+| Configuration : modèle et sa révision, prompt système, paramètres de génération, juge (prompt et paramètres), version du dataset | `params.yaml` |
+| Serving | `infra/service/`, copie du dépôt de l'équipe, et `UPSTREAM_COMMIT`, qui indique la version copiée |
+| Stack MLOps : override Docker, configuration LiteLLM avec le callback Langfuse, Langfuse, installation du runner | `infra/mlops/` |
+| Dataset (questions, points clés, annotations) | `datasets/`, exports figés depuis Langfuse. Les documents confidentiels sont retirés avant l'export |
+| Résultats d'évaluation, avec la configuration et les versions utilisées | Lieu de stockage à définir ; les scores du juge sont aussi conservés dans Langfuse |
+
+Exemple de `params.yaml` (valeurs illustratives) :
+
+```yaml
+version: summary-v1
+model:
+  name: Qwen/Qwen3.8-Flash-Next
+  revision: <hugging-face-commit-hash>
+generation:
+  system_prompt: |
+    You summarize technical documents using this exact structure: ...
+  temperature: 0.2
+  reasoning: off
+  max_tokens: 1000
+judge:
+  version: judge-v1
+  prompt: |
+    You are evaluating the summary of a technical document. ...
+  temperature: 0
+dataset:
+  version: v2
+```
+
+Le prompt système est le principal levier d'amélioration ; la température et le mode de raisonnement sont secondaires, et la longueur maximale n'est qu'une limite de sécurité. Changer le modèle servi demande de redémarrer le service : c'est une opération manuelle.
+
+### Pipeline d'évaluation
+
+Le pipeline (`eval/`) lit `params.yaml` et :
+
+1. **valide le juge** contre les annotations humaines ;
+2. **évalue la configuration candidate** sur le val set ;
+3. **la compare à la version en production** dans les mêmes conditions (même dataset, même juge, même modèle). Les résultats existants de la version en production sont réutilisés s'ils ont été obtenus dans ces conditions ; sinon, elle est réévaluée. Si seule la version du dataset change, la version en production est réévaluée et devient la nouvelle référence, sans comparaison ;
+4. **stocke les résultats** de chaque évaluation, avec la configuration et les versions utilisées.
+
+### Automatisation
+
+Le serveur n'est pas accessible depuis un service de CI externe. Un **runner CI auto-hébergé**, installé sur le serveur comme service système, contacte lui-même la forge Git pour récupérer ses tâches. Il lance le pipeline à la demande, et automatiquement quand une nouvelle configuration est proposée pour `main`, puis publie le rapport là où la modification est relue. Le runner ne contient aucune logique d'évaluation, et le service LLM fonctionne sans lui.
+
+La mise en production d'une nouvelle configuration reste une décision manuelle, prise seulement si elle est meilleure avec un écart significatif.
+
+## 8. Livrables (kickoff)
 
 | Livrable | Contenu attendu |
 |---|---|
@@ -97,6 +147,6 @@ Les seuils sont des valeurs de départ, à ajuster une fois la baseline mesurée
 | Rapport (8 pages max.) | Sujet, use case, implémentation, analyse des résultats par itération |
 | Code et configuration | Robustes et de bonne qualité |
 
-## 8. À décider
+## 9. À décider
 
-Domaine des articles, juge
+Domaine des articles, lieu de stockage des résultats, accès des deux membres extérieurs à l'équipe au serveur et à Langfuse.
