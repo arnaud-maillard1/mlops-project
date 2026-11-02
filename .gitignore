@@ -1,0 +1,2 @@
+# Real secrets never go to Git (only the *.env.example templates)
+secrets/*.env

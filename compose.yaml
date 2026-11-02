@@ -1,0 +1,152 @@
+# Team LLM stack on meduse.
+# Core services start with `docker compose up -d`.
+# Exactly one LLM backend runs at a time: use ./switch-mode.sh standard|solo
+
+name: meduse-llm
+
+x-vllm-base: &vllm-base
+  image: ${VLLM_IMAGE}
+  restart: unless-stopped
+  ipc: host
+  volumes:
+    - ${MODELS_DIR}:/root/.cache/huggingface
+  ports:
+    - "127.0.0.1:8000:8000" # local access only, for admin tests over SSH
+  networks:
+    default:
+      aliases: [vllm] # both modes share this name: LiteLLM never changes
+  healthcheck:
+    test:
+      [
+        "CMD",
+        "python3",
+        "-c",
+        "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')",
+      ]
+    interval: 30s
+    timeout: 5s
+    start_period: 30m # large models take a while to load
+
+services:
+  # --- LLM backend, mode "standard": both GPUs -------------------------------
+  vllm-standard:
+    <<: *vllm-base
+    profiles: ["standard"]
+    environment:
+      HF_HUB_OFFLINE: "1" # never download at runtime: models are pre-fetched and pinned
+      # Ada FIRST: vLLM picks kernels from the capability of visible device 0 and uses it for
+      # every worker. With the PRO 5000 first, the Ada worker got sm_90+ CuTe DSL kernels and
+      # crashed (cudaErrorNoKernelImageForDevice). With the Ada first, both use sm_89-safe paths.
+      CUDA_VISIBLE_DEVICES: "${GPU_ADA_UUID},${GPU_PRO5000_UUID}"
+      VLLM_USE_FLASHINFER_SAMPLER: "0" # same Blackwell precaution as solo; harmless otherwise
+      # No PLE offload setting: vLLM 0.32 keeps the 51B n-gram table in shared host RAM by itself
+      # (~130 GiB of host RAM used in TP=2, measured on 2026-10-30).
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["${GPU_PRO5000_UUID}", "${GPU_ADA_UUID}"]
+              capabilities: [gpu]
+    command:
+      - --model=${STANDARD_MODEL}
+      - --revision=${STANDARD_REVISION}
+      - --served-model-name=main
+      - --dtype=bfloat16
+      # Tensor parallel, not pipeline parallel: the n-gram PLE embedding needs the input ids
+      # on every rank, so vLLM refuses PP>1 for this model. TP splits the ~75 GiB of non-PLE
+      # weights evenly (~38 GiB per GPU): the 48 GB Ada sets the limit, part of the PRO 5000 stays unused.
+      - --tensor-parallel-size=2
+      - --max-model-len=65536 # start here, raise once the KV cache size is known
+      # No --kv-cache-dtype=fp8: this architecture does not support KV quantization yet
+      - --enable-prefix-caching
+      - --enable-auto-tool-choice
+      - --tool-call-parser=${STANDARD_TOOL_PARSER}
+      - --reasoning-parser=qwen3
+      - --max-num-seqs=16 # a few users: smaller CUDA graphs, less memory, faster startup
+      - --gpu-memory-utilization=0.95 # the Ada needs the headroom: ~38 GiB of weights out of 48 GB
+
+  # --- LLM backend, mode "solo": RTX PRO 5000 only ---------------------------
+  vllm-solo:
+    <<: *vllm-base
+    profiles: ["solo"]
+    environment:
+      HF_HUB_OFFLINE: "1"
+      CUDA_VISIBLE_DEVICES: "${GPU_PRO5000_UUID}"
+      VLLM_USE_FLASHINFER_SAMPLER: "0" # reported as needed for Qwen3.8-27B on Blackwell GPUs
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["${GPU_PRO5000_UUID}"]
+              capabilities: [gpu]
+    command:
+      - --model=${SOLO_MODEL}
+      - --revision=${SOLO_REVISION}
+      - --served-model-name=main
+      - --max-model-len=131072
+      - --enable-prefix-caching
+      - --enable-auto-tool-choice
+      - --tool-call-parser=${SOLO_TOOL_PARSER}
+      - --reasoning-parser=qwen3 # puts the model's thinking in reasoning_content
+      - --max-num-seqs=16 # a few users: smaller CUDA graphs, less memory, faster startup
+      - --gpu-memory-utilization=0.90
+
+  # --- Gateway: personal keys, alias "main", usage tracking ------------------
+  litellm:
+    image: ${LITELLM_IMAGE}
+    restart: unless-stopped
+    env_file: secrets/litellm.env
+    volumes:
+      - ./litellm/config.yaml:/app/config.yaml:ro
+    command: ["--config", "/app/config.yaml", "--port", "4000"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  postgres:
+    image: ${POSTGRES_IMAGE}
+    restart: unless-stopped
+    env_file: secrets/postgres.env
+    environment:
+      POSTGRES_USER: litellm
+      POSTGRES_DB: litellm
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U litellm -d litellm"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # --- Team chat -------------------------------------------------------------
+  open-webui:
+    image: ${OPENWEBUI_IMAGE}
+    restart: unless-stopped
+    env_file: secrets/open-webui.env
+    environment:
+      OPENAI_API_BASE_URL: http://litellm:4000/v1
+      ENABLE_OLLAMA_API: "false"
+    volumes:
+      - open-webui-data:/app/backend/data
+    depends_on:
+      - litellm
+
+  # --- HTTPS entry point (only port exposed on the network) ------------------
+  caddy:
+    image: ${CADDY_IMAGE}
+    restart: unless-stopped
+    ports:
+      - "443:443" # chat (Open WebUI)
+      - "8443:8443" # API (LiteLLM)
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    depends_on:
+      - litellm # Open WebUI is not required: it is started separately on first install
+
+volumes:
+  postgres-data:
+  open-webui-data:
+  caddy-data:

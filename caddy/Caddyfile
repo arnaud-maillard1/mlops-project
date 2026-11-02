@@ -1,0 +1,9 @@
+meduse.einet.ad.eivd.ch, meduse, meduse.local {
+	tls internal
+	reverse_proxy open-webui:8080
+}
+ 
+meduse.einet.ad.eivd.ch:8443, meduse:8443, meduse.local:8443 {
+	tls internal
+	reverse_proxy litellm:4000
+}
