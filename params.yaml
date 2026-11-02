@@ -1,0 +1,57 @@
+# EXAMPLE ONLY: values, prompts and names are illustrative and must be adapted.
+#
+# Configuration in production.
+# Every change to this file goes through a pull request and triggers the evaluation.
+
+version: summary-v1 # name of this configuration, reported in the results
+
+model:
+  name: Qwen/Qwen3.8-Flash-Next # model served by vLLM
+  revision: <hugging-face-commit-hash>
+  serving_mode: standard # evaluations must run in the same serving mode
+
+generation:
+  temperature: 0.2
+  reasoning: off
+  max_tokens: 1000 # safety limit only; the summary length is set by the prompt
+  system_prompt: |
+    You summarize technical documents.
+    Use exactly this structure:
+    Context / Main content / Key results or requirements / Limitations or open questions.
+    Maximum 200 words.
+    Never include information that is not in the document.
+    Answer in the language of the user's request.
+
+judge:
+  version: judge-v1 # a new judge version requires a new validation
+  temperature: 0
+  max_tokens: 2000
+  prompt: |
+    You are evaluating the summary of a technical document.
+
+    Document:
+    {{document}}
+
+    Key points expected in the summary:
+    {{key_points}}
+
+    Summary to evaluate:
+    {{summary}}
+
+    Evaluate two criteria.
+
+    1. Fidelity: every fact, number and conclusion in the summary must appear in
+       the document, without distortion. For each statement of the summary, quote
+       the passage of the document that supports it. If a statement has no
+       supporting passage or contradicts the document, fidelity = 0.
+
+    2. Coverage: for each expected key point, state whether the summary contains it.
+       If every key point is present, coverage = 1.
+
+    Answer only with this JSON:
+    {"supporting_quotes": [...], "fidelity": 0 or 1,
+     "key_points_found": [true or false, ...], "coverage": 0 or 1, "reason": "..."}
+
+dataset:
+  version: v2
+  sha256: <hash-of-dataset-v2.jsonl>
