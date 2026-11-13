@@ -16,37 +16,37 @@ colorSchema: light
 Évaluer les réponses générées par un LLM
 
 ---
-src: ./pages/what-is-llm-as-a-judge.md
+src: ./pages/01-what-is-llm-as-a-judge.md
 ---
 
 ---
-src: ./pages/why-llm-as-a-judge.md
+src: ./pages/02-why-llm-as-a-judge.md
 ---
 
 ---
-src: ./pages/basic-workflow.md
+src: ./pages/03-basic-workflow.md
 ---
 
 ---
-src: ./pages/general-criteria.md
+src: ./pages/04-general-criteria.md
 ---
 
 ---
-src: ./pages/strengths-and-limits.md
+src: ./pages/05-strengths-and-limits.md
 ---
 
 ---
-src: ./pages/evaluate-a-judge.md
+src: ./pages/06-evaluate-a-judge.md
 ---
 
 ---
-src: ./pages/whats-next.md
+src: ./pages/07-whats-next.md
 ---
 
 ---
-src: ./pages/goal-smart.md
+src: ./pages/08-goal-smart.md
 ---
 
 ---
-src: ./pages/improvement-process.md
+src: ./pages/09-improvement-process.md
 ---
