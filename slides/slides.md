@@ -9,6 +9,7 @@ drawings:
 transition: slide-left
 comark: true
 colorSchema: light
+base: /mlops-project/
 ---
 
 # LLM as a Judge
