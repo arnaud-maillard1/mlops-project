@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 910 330" width="910" height="330" font-family="DejaVu Sans, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#3a3a3a"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="910" height="330" fill="#ffffff"/>
+
+  <!-- Inputs -->
+  <rect x="20" y="30" width="290" height="64" rx="8" fill="#eef4fb" stroke="#3d6a99" stroke-width="1.5"/>
+  <text x="165" y="68" font-size="15" text-anchor="middle" fill="#1f2d3d">Question to the evaluated model</text>
+
+  <rect x="20" y="133" width="290" height="64" rx="8" fill="#eef4fb" stroke="#3d6a99" stroke-width="1.5"/>
+  <text x="165" y="159" font-size="15" text-anchor="middle" fill="#1f2d3d">Candidate response(s)</text>
+  <text x="165" y="181" font-size="12" text-anchor="middle" fill="#4a5a6a">1: scoring; 2 or more: comparison</text>
+
+  <rect x="20" y="236" width="290" height="64" rx="8" fill="#f7fafd" stroke="#3d6a99" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="165" y="262" font-size="15" text-anchor="middle" fill="#1f2d3d">Reference answer</text>
+  <text x="165" y="284" font-size="12" text-anchor="middle" fill="#4a5a6a">(optional)</text>
+
+  <!-- Arrows to judge -->
+  <line x1="310" y1="62" x2="388" y2="125" stroke="#3a3a3a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="310" y1="165" x2="388" y2="165" stroke="#3a3a3a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="310" y1="268" x2="388" y2="205" stroke="#3a3a3a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- Judge -->
+  <rect x="390" y="90" width="210" height="150" rx="10" fill="#cfe0f1" stroke="#1f4e79" stroke-width="2.5"/>
+  <text x="495" y="138" font-size="19" font-weight="bold" text-anchor="middle" fill="#14365a">LLM judge</text>
+  <text x="495" y="168" font-size="13" text-anchor="middle" fill="#2c3e50">Prompt:</text>
+  <text x="495" y="188" font-size="13" text-anchor="middle" fill="#2c3e50">task, criteria,</text>
+  <text x="495" y="208" font-size="13" text-anchor="middle" fill="#2c3e50">verdict format</text>
+
+  <!-- Arrow to verdict -->
+  <line x1="600" y1="165" x2="678" y2="165" stroke="#3a3a3a" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- Verdict -->
+  <rect x="680" y="105" width="210" height="120" rx="8" fill="#eef4fb" stroke="#3d6a99" stroke-width="1.5"/>
+  <text x="785" y="138" font-size="17" font-weight="bold" text-anchor="middle" fill="#1f2d3d">Verdict</text>
+  <text x="785" y="164" font-size="13" text-anchor="middle" fill="#2c3e50">score (scale or Yes/No),</text>
+  <text x="785" y="184" font-size="13" text-anchor="middle" fill="#2c3e50">ranking or selection</text>
+  <text x="785" y="208" font-size="12" text-anchor="middle" fill="#4a5a6a">+ justification (optional)</text>
+</svg>
