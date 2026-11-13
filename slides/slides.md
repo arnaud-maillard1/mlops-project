@@ -14,7 +14,7 @@ base: /mlops-project/
 
 # LLM as a Judge
 
-Évaluer les réponses générées par un LLM
+Evaluating LLM-generated answers
 
 ---
 src: ./pages/01-what-is-llm-as-a-judge.md
