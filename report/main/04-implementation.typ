@@ -1,16 +1,28 @@
 #import "/metadata.typ": *
 #pagebreak()
 
-= Implementation
+= Implementation <chap-implementation>
 
-#option-style(type:option.type)[
-  This chapter details the development and execution of the project. It describes actual implementation from a top-down or bottom-up approach depending on the project.
+// Budget : environ 2 pages, une section par tâche.
 
-  Key elements:
-  - *Describe the implementation* – How was the project developed?
-  - *Explain technical decisions* – What tools, frameworks, or methods were used and why?
-  - *Highlight key components* – What are the most important parts of the implementation?
-  - *Address challenges* – What difficulties arose, and how were they solved?
-]
+== Tracing <sec-tracing>
 
-#lorem(200)
+// Tâche 1. Langfuse et callback LiteLLM, requêtes de synthèse tracées avec la version de
+// configuration, pouces et commentaires enregistrés comme scores, latence p50 et p95
+// avec 4 utilisateurs simulés.
+
+== Dataset <sec-dataset>
+
+// Tâche 3. Choix des critères binaires, requêtes de synthèse sur des articles publics,
+// sélection et annotation dans Langfuse, export figé des versions train et val.
+
+== Evaluation <sec-evaluation>
+
+// Tâche 4. Pour une configuration et un dataset : génération, jugement, contrôle de format,
+// métriques d'une version. Validation du juge contre les annotations humaines.
+
+== Continuous integration <sec-ci>
+
+// Tâche 2. Décider quoi évaluer à partir des changements de params.yaml, réutiliser les
+// résultats de vN dans des conditions identiques, stockage versionné des évaluations,
+// test de significativité apparié, runner sur les PR et à la demande, rapport dans la PR.

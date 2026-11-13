@@ -82,7 +82,7 @@
   maxdepth: 3,
 )
 
-#let gloss = true
+#let gloss = false
 #let appendix = true
 #let bib = (
   display: true,

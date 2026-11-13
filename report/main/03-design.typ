@@ -1,18 +1,23 @@
 #import "/metadata.typ": *
 #pagebreak()
 
-= Design
+= Design <chap-design>
 
-#option-style(type:option.type)[
-  This chapter defines the overall system architecture, core components, and interactions between different parts. The goal is to translate the specifications into a concrete, actionable blueprint for development.
+// Budget : environ 1,5 page.
 
-  Key elements:
-  - *Define the architecture* – What are the main components of the system, and how do they interact?
-  - *Select technologies* – What programming languages, tools, or frameworks will be used? Why?
-  - *Design data structures* – How will data be organized and processed?
-  - *Create process flow* – What are the key steps or workflows in the system?
-  - *Plan modularity & scalability* – How can the design adapt to future needs or extensions?
-  - *Address constraints* – What design choices were made due to performance, security, or usability considerations?
-]
+== Improvement loop <sec-improvement-loop>
 
-#lorem(200)
+// Hugo et tous. Les 8 étapes de la boucle : production, collecte, annotation, dataset,
+// validation du juge, amélioration, évaluation, décision. Schéma de Hugo
+// (docs/assets/mlops.drawio.png), à reprendre ou à simplifier.
+
+== Architecture <sec-architecture>
+
+// Comment la pile MLOps (Langfuse, LiteLLM, runner CI auto-hébergé) s'ajoute au service
+// LLM existant, et comment les composants interagissent.
+
+== Main design choices <sec-design-choices>
+
+// Choix principaux et leur justification, avec des renvois au @chap-llm-judge[Chapitre] :
+// critères binaires, façon de juger les réponses de vN et vN+1 (à confirmer),
+// test de significativité apparié, séparation entre le calcul (eval/) et l'orchestration (CI).
