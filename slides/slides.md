@@ -41,10 +41,6 @@ src: ./pages/06-evaluate-a-judge.md
 ---
 
 ---
-src: ./pages/07-whats-next.md
----
-
----
 src: ./pages/08-goal-smart.md
 ---
 

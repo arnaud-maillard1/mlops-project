@@ -1,4 +1,4 @@
-#import "/metadata.typ": *
+#import "../metadata.typ": *
 
 #let entry-list = ()
 

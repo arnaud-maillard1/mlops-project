@@ -26,7 +26,7 @@
 // Metadata of the document
 //
 #let doc = (
-  title: [Your report name],
+  title: [MLOps project],
   abbr: "Report abbr",
   subtitle: [Your subtitle],
   url: "https://synd.hevs.io",
@@ -41,6 +41,21 @@
       name: "Arnaud Maillard",
       abbr: "AMD",
       email: "arnaud.maillard@master.hes-so.ch",
+    ),
+    (
+      name: "Robin Zweifel",
+      abbr: "RZL",
+      email: "robin.zweifel@master.hes-so.ch",
+    ),
+    (
+      name: "David Bekri",
+      abbr: "DBI",
+      email: "david.bekri@master.hes-so.ch",
+    ),
+    (
+      name: "Hugo Huart",
+      abbr: "HHT",
+      email: "hugo.huart@master.hes-so.ch",
     ),
   ),
   school: (

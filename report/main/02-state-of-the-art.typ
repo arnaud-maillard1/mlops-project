@@ -1,4 +1,4 @@
-#import "/metadata.typ": *
+#import "../metadata.typ": *
 #pagebreak()
 
 = LLM-as-a-Judge <chap-llm-judge>
@@ -23,7 +23,7 @@ Human evaluation, however, remains slow and expensive @zheng2023judging. Automat
 An LLM judge is an LLM that evaluates an output against predefined criteria @gu2024survey. @fig-judge-workflow summarizes how it works, described below from left to right.
 
 #figure(
-  image("/resources/img/judge-workflow.svg", width: 100%),
+  image("../resources/img/judge-workflow.svg", width: 100%),
   caption: [Basic LLM-as-a-judge workflow. Adapted from @wikimedia-judge-workflow.],
 ) <fig-judge-workflow>
 
@@ -53,13 +53,47 @@ The judge can also justify its verdict @zheng2023judging.
 // et mesures pour les réduire (inverser l'ordre des réponses, etc.).
 // Sources lues : Judging LLM-as-a-Judge (sections 3.3 et 3.4), A Survey on LLM-as-a-Judge (section 4.2).
 
-== Evaluating a judge <sec-judge-eval>
+== Evaluating a judge (meta-evaluation) <sec-judge-eval>
+When it commes to evaluate the evaluator, the hard task begins: how to properly measure the ability of a LLM to judge reponses ?
+In the early stages, one main domain was evaluated: the accordance of the answer with the one human would have provide @zheng2023judging. Nowadays, many research papers are raising some limits of this approach by highlighting four main stages when it comes to evaluates LLM judges. The following sections will explain them.
+=== The closeness to human evaluation
+This has been the main metric since 2023 and the first papers on the topic. A recent study shows that when we evaluate simply the LLM on the accordance of the answer with the one human would have provide, it overestimates the real capacity to discriminate between answers since it does not take the randomness into account. An approach to mitigate this issue is to use the kappa of Cohen, which is a statistical measure of the inter-rater relibility @norman2026reliability. Behind this hard term, the kappa of Cohen is a metric that measures the agreement between two entities rating the same thing while taking into account the fact that some matches could happen by chance:
 
-// Robin. Accord du juge avec les humains (plus de 80 %, même niveau que l'accord entre
-// humains), métriques d'accord (pourcentage, kappa), validation sur ses propres annotations.
-// Sources lues : Judging LLM-as-a-Judge (section 4), A Survey on LLM-as-a-Judge (section 4.1),
-// Who Validates the Validators?
+$ kappa = (p_o - p_e) / (1 - p_e) $
 
-== What's next <sec-whats-next>
+where $p_o$ is the observed agreement and $p_e$ is the expected agreement by chance.
 
-// Robin. Pistes récentes : juges qui raisonnent, juges entraînés, Agent-as-a-Judge.
+An audit has raised the question "what is the best answer" when evaluating an LLM judge. The results show that expert anotators and grand public anotators have a divergence of 23.6% regarding the opinion on the correctness of an answer @jha2026whose. This shows that the evaluation of a judge is not triavial since humans themselves do not agree on the correctness of an answer.
+
+=== Accuracy
+Researchers have found that when it comes to evaluate complexe tasks in coding, math or reasoning, LLMs tend to imitate the average human behaviour in this situation: voting for the most convaining answer. The JudgeBench benchmark shows that LLMs like GPT-4o or similar models are performing just better than randomness @tan2025judgebench.
+
+A major issue is also that a correlation has been found between the ability to answer a question and the ability to judge the answer. This means that strong LLMs are more likely to be good judges@krumdick2025nofreelabels.
+=== Reliability
+The quality of an LLMs judges choice is not relevant for a model changing his output throughout different runs @norman2026reliability. In other words, a model might be consistent in its judgments, but still have strong biases. As the other metrics, the reliability itself is not enough to evaluate the quality of a judge. An prepublished paper shows that having the same semantical answer but different wording can lead to different judgments in 1 out of 4 cases @yagubyan2026coinflip.
+=== Bias
+It is interesting and important to be able to measure bias of LLMs judges. The CALM framework which stands for "Comprehensive Assessment of Language Model Judge Bias" has been proposed to measure 12 key potential biases of LLMs judges @ye2024calm:
+
+#figure(
+  table(
+    columns: 2,
+    align: (left, left),
+    table.header([*Bias*], [*Description*]),
+    [Position], [Favors answers at certain positions],
+    [Verbosity], [Prefers longer responses over concise ones],
+    [Compassion-Fade], [Different behavior for known vs. anonymized models],
+    [Bandwagon], [Follows majority beliefs regardless of correctness],
+    [Distraction], [Attends to irrelevant details],
+    [Fallacy-Oversight], [Ignores logical errors, focuses on final results],
+    [Authority], [Gives credibility to authority figures over evidence],
+    [Sentiment], [Preference for positive or negative emotional content],
+    [Diversity], [Bias toward certain demographic groups],
+    [Chain-of-Thought], [Results vary with or without CoT prompting],
+    [Self-Enhancement], [Favors answers generated by itself],
+    [Refinement-Aware], [Scores differ when told an answer was refined],
+  ),
+  caption: [The 12 biases measured by the CALM framework. Adapted from @ye2024calm.],
+) <tab-calm-biases>
+
+=== Robustness to adversarial attacks
+It is important to note that some LLMs are more robust to adversarial attacks than others. The paper "One token to Fool LLM-as-a-Judge" handles this topic and shows that a single token can be enough to fool a judge and make it choose the wrong answer. Some ansers containing ponctuation only like ":" or generic reasoning openers like "Let's solve this problem step by step" can lead to wrong evaluations @zhao2025onetoken.

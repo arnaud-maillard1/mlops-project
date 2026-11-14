@@ -1,6 +1,6 @@
-#import "/metadata.typ": *
-#import "/tail/bibliography.typ": *
-#import "/tail/glossary.typ": *
+#import "./metadata.typ": *
+#import "./tail/bibliography.typ": *
+#import "./tail/glossary.typ": *
 #show: make-glossary
 #register-glossary(entry-list)
 
@@ -28,12 +28,12 @@
 //-------------------------------------
 // Content
 //
-#include "/main/01-intro.typ"
-#include "/main/02-state-of-the-art.typ"
-#include "/main/03-design.typ"
-#include "/main/04-implementation.typ"
-#include "/main/05-validation.typ"
-#include "/main/06-conclusion.typ"
+#include "./main/01-intro.typ"
+#include "./main/02-state-of-the-art.typ"
+#include "./main/03-design.typ"
+#include "./main/04-implementation.typ"
+#include "./main/05-validation.typ"
+#include "./main/06-conclusion.typ"
 
 //#heading(numbering:none, outlined: false)[] <sec:end>
 
@@ -55,6 +55,6 @@
   [
     #counter(heading).update(0)
     #set heading(numbering: "A")
-    #include "/tail/a-appendix.typ"
+    #include "./tail/a-appendix.typ"
   ]
 }

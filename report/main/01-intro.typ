@@ -1,4 +1,4 @@
-#import "/metadata.typ": *
+#import "../metadata.typ": *
 
 #if display.titlepage or tableof.toc or tableof.tot or tableof.tol or tableof.toe or tableof.tof {
   pagebreak()

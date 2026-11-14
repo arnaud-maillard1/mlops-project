@@ -1,4 +1,4 @@
-#import "/metadata.typ": *
+#import "../metadata.typ": *
 #pagebreak()
 
 = Design <chap-design>
