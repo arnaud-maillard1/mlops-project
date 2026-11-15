@@ -1,8 +1,8 @@
-# Why use an LLM as a Judge?
+# Where it began
 
 <div class="mt-4 text-lg">
 
-Users strongly prefer **aligned** chat assistants, but classical LLM benchmarks do not capture this difference.
+In 2023, users strongly preferred **chat assistants** over their base models, but classical LLM benchmarks did not capture this difference.
 
 <div v-click>
 → New benchmarks based on human votes (MT-Bench, Chatbot Arena), but human evaluation is slow and expensive.
@@ -12,7 +12,7 @@ Users strongly prefer **aligned** chat assistants, but classical LLM benchmarks 
 
 <div class="mt-4" v-click>
 
-Other options: automatic metrics (BLEU, ROUGE) :
+→ Other options: automatic metrics (BLEU, ROUGE), but it does not capture human preferences :
 
 |                            | Human evaluation | BLEU / ROUGE | LLM judge |
 | -------------------------- | :--------------: | :----------: | :-------: |
