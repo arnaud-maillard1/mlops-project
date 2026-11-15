@@ -8,7 +8,7 @@ This repository adds an MLOps layer to the local LLM we are setting up for Hugo 
 2. **Collection**: the trace (input, answer, configuration version) and the rating are stored in Langfuse. A selection of traces is made regularly: thumbs down, thumbs up and a sample of unrated ones.
 3. **Annotation**: the developers annotate the selected cases in Langfuse against criteria defined for a specific use case (e.g. use case: summarizing a scientific paper; criteria: coverage, fidelity). Each criterion is answered with YES or NO. All the annotated cases now form a dataset.
 4. **Dataset**: the dataset is exported as a frozen, versioned file and split into a train set and a validation set.
-5. **Judge validation**: the judge grades the annotated cases; as long as its agreement with the human labels is not sufficient, the developers improve its prompt.
+5. **Judge validation**: the developers tune the judge prompt on the annotated cases of the train set, then its agreement with the human labels is measured on the validation set.
 6. **Improvement**: based on the errors in the train set, a new configuration (vN+1: system prompt and other parameters written in `params.yaml`) is written by hand or generated with DSPy.
 7. **Evaluation (main use of the LLM judge)**: vN and vN+1 answer the validation set, and the judge validated in step 5 grades the answers of both versions.
 8. **Decision**: vN+1 goes to production, through a manual step, only if it performs better with a significant difference. The loop then starts again from production.

@@ -23,6 +23,10 @@ generation:
     Answer in the language of the user's request.
 
 judge:
+  # TODO(team): add the third criterion, format compliance (4 sections in order,
+  # max 200 words, language of the request), already announced in the slides and
+  # in docs/projet-mlops.md section 3. The prompt then also needs {{request}} and a
+  # word count computed by the pipeline ({{word_count}}), since LLMs count words badly.
   version: judge-v1 # a new judge version requires a new validation
   temperature: 0
   max_tokens: 2000

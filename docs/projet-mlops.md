@@ -20,7 +20,7 @@ Afin de mieux illustrer l'explication, voici le workflow imaginé :
 2. **Collecte** : la trace (entrée, réponse, version de la configuration) et l'évaluation sont stockées dans Langfuse. Une sélection de traces est effectuée régulièrement : pouces baissés, pouces levés et un échantillon de traces non évaluées.
 3. **Annotation** : les développeurs annotent les cas sélectionnés dans Langfuse selon des critères définis pour un cas d'usage précis (p. ex. cas d'usage : résumer un article scientifique ; critères : couverture, fidélité). Chaque critère reçoit la réponse OUI ou NON. L'ensemble des cas annotés forme alors un dataset.
 4. **Dataset** : le dataset est exporté sous forme de fichier figé et versionné, puis divisé en un ensemble d'entraînement et un ensemble de validation.
-5. **Validation du juge** : le juge évalue les cas annotés ; tant que son accord avec les labels humains n'est pas suffisant, les développeurs améliorent son prompt.
+5. **Validation du juge** : les développeurs ajustent le prompt du juge sur les cas annotés de l'ensemble d'entraînement, puis son accord avec les labels humains est mesuré sur l'ensemble de validation.
 6. **Amélioration** : à partir des erreurs de l'ensemble d'entraînement, une nouvelle configuration (vN+1 : prompt système et autres paramètres définis dans `params.yaml`) est rédigée à la main ou générée avec DSPy.
 7. **Évaluation (usage principal du juge LLM)** : vN et vN+1 répondent à l'ensemble de validation, et le juge validé à l'étape 5 évalue les réponses des deux versions.
 8. **Décision** : vN+1 passe en production, via une étape manuelle, uniquement si elle obtient de meilleurs résultats avec une différence significative. La boucle recommence ensuite à partir de la production.
@@ -29,7 +29,7 @@ Ce projet de MLOps s'appuie donc sur ces piliers du MLOps :
 
 - **Versioning** : tout ce qui influence une réponse est versionné : le serving, la version exacte du modèle, le prompt système et les paramètres de génération (température, longueur maximale), les prompts des juges et le dataset d'évaluation. Chaque score peut ainsi être relié à la configuration exacte qui a produit la réponse, et une évaluation peut être rejouée. Le code et les configurations sont dans Git. Le détail est décrit en section 7.
 - **Monitoring** : chaque requête est tracée dans Langfuse avec la version de la configuration qui l'a produite et ses métriques de performance (latence, tokens). Les notes des utilisateurs (pouce et commentaire) y sont aussi enregistrées.
-- **Comparaison de versions** : quand on modifie le prompt ou les paramètres, à la main ou automatiquement avec DSPy, le juge note l'ancienne et la nouvelle version, et on garde la meilleure. La comparaison se fait sur le val set, dans les mêmes conditions (même dataset, même juge, même modèle) : les deux versions sont notées sur exactement les mêmes documents.
+- **Comparaison de versions** : quand on modifie le prompt ou les paramètres, à la main ou automatiquement avec DSPy, le juge note l'ancienne et la nouvelle version, et on garde la meilleure. La comparaison se fait sur le val set, dans les mêmes conditions (même dataset, même juge, même modèle, même mode de serving) : les deux versions sont notées sur exactement les mêmes documents.
 
 ## 3. Use case et périmètre
 
@@ -53,7 +53,7 @@ L'évaluation porte sur des critères vérifiables (fidélité au document, pré
 
 ## 5. Itérations
 
-**Itération 1 — Déploiement et baseline** (présentée au séminaire)
+**Itération 1 — Déploiement et baseline** (plan présenté au séminaire du 16.11.2026 ; traçabilité et baseline d'ici le 23.11.2026)
 LLM déployé en Docker sur les deux GPU, configuration versionnée dans Git. Requêtes tracées dans Langfuse avec leurs versions, collecte des notes des utilisateurs. Premier prompt écrit à la main, premières mesures de performance.
 
 **Itération 2 — LLM juge**
@@ -64,21 +64,22 @@ Nouvelles versions du prompt et des paramètres, écrites à la main ou génér�
 
 ## 6. Objectifs SMART
 
-**Objectif global :** d'ici la présentation finale (*date*), mettre en place un LLM juge fiable et reproductible, qui évalue automatiquement les synthèses du LLM local et permet de comparer deux versions de sa configuration. Les objectifs O1 à O4 en détaillent les critères de réussite.
+**Objectif global :** d'ici la présentation finale (14.12.2026), mettre en place un LLM juge fiable et reproductible, qui évalue automatiquement les synthèses du LLM local et permet de comparer deux versions de sa configuration. Les objectifs O1 à O4 en détaillent les critères de réussite.
 
 | Objectif | Spécifique | Mesurable | Atteignable | Pertinent | Temporel |
 |---|---|---|---|---|---|
-| **O1 — Traçabilité** | Tracer les requêtes de la tâche de synthèse avec leur version (prompt, paramètres, modèle) et la note des utilisateurs | 100 % des requêtes tracées ; latence (p50 et p95) mesurée avec 4 utilisateurs simultanés simulés | Callback Langfuse natif de LiteLLM | Sans savoir quelle version a produit une réponse, aucune évaluation n'est exploitable | Séminaire (*date*) |
-| **O2 — Reproductibilité** | Reconstruire le système depuis une copie propre du dépôt et relancer l'évaluation | Reconstruction sans étape manuelle non documentée ; sur 3 exécutions de la même évaluation, le taux de réussite varie de 3 points au plus | Serving en Docker, configuration et datasets versionnés dans Git | Des résultats reproductibles sont comparables dans le temps | Mi-projet (*date*) |
-| **O3 — Évaluation fiable** | Mesurer l'accord entre le juge et les notes humaines | Accord d'au moins 80 % sur chaque critère, avec son intervalle de confiance | Critères binaires et vérifiables, petit dataset annoté par l'équipe | Le juge est le cœur du projet : s'il n'est pas fiable, ses scores n'ont aucune valeur | Mi-projet (*date*) |
-| **O4 — Comparaison automatisée** | Comparer au moins une nouvelle version à la version en production sur le val set, dans les mêmes conditions (dataset, juge, modèle) | Comparaison exécutée par le runner CI ; écart de taux de réussite et significativité statistique rapportés ; résultats stockés | Runner auto-hébergé sur le serveur existant ; pipeline qui réutilise le juge validé en O3 ; une seule comparaison exigée | Démontre l'usage du juge pour prendre une décision, de manière automatisée | Présentation finale (*date*) |
+| **O1 — Traçabilité** | Tracer les requêtes de la tâche de synthèse avec leur version (prompt, paramètres, modèle) et la note des utilisateurs | 100 % des requêtes tracées ; latence (p50 et p95) mesurée avec 4 utilisateurs simultanés simulés | Callback Langfuse natif de LiteLLM | Sans savoir quelle version a produit une réponse, aucune évaluation n'est exploitable | Mi-projet (23.11.2026) |
+| **O2 — Reproductibilité** | Reconstruire le système depuis une copie propre du dépôt et relancer l'évaluation | Reconstruction sans étape manuelle non documentée ; sur 3 exécutions de la même évaluation, le taux de réussite varie de 3 points au plus | Serving en Docker, configuration et datasets versionnés dans Git | Des résultats reproductibles sont comparables dans le temps | 30.11.2026 |
+| **O3 — Évaluation fiable** | Obtenir un juge dont les verdicts concordent avec les annotations humaines, critère par critère | k de Cohen ≥ 0,6 sur chaque critère, mesuré sur le val set (prompt du juge ajusté sur le train set uniquement), avec intervalle de confiance à 95 % et matrice de confusion | Critères binaires et vérifiables, petit dataset annoté par l'équipe | Le juge est le cœur du projet : s'il n'est pas fiable, ses scores n'ont aucune valeur | 07.12.2026 |
+| **O4 — Comparaison automatisée** | Comparer au moins une nouvelle version à la version en production sur le val set, dans les mêmes conditions (dataset, juge, modèle, mode de serving) | Comparaison exécutée par le runner CI ; écart de taux de réussite et significativité statistique rapportés ; résultats stockés | Runner auto-hébergé sur le serveur existant ; pipeline qui réutilise le juge validé en O3 ; une seule comparaison exigée | Démontre l'usage du juge pour prendre une décision, de manière automatisée | Présentation finale (14.12.2026) |
 
 ### Métriques utilisées
 
 - **Latence p50 et p95** : temps de réponse d'une requête. Le p50 est la médiane (la moitié des requêtes sont plus rapides) ; le p95 est la valeur sous laquelle se trouvent 95 % des requêtes, il représente les cas lents ressentis par les utilisateurs.
 - **Taux de réussite** : pourcentage de synthèses qui satisfont tous les critères du juge.
 - **Points** : écart entre deux pourcentages. Passer de 85 % à 88 % de réussite, c'est un gain de 3 points.
-- **Accord juge/humains** : pourcentage de cas où le juge donne la même note que les humains, critère par critère.
+- **Accord juge/humains** : pourcentage de cas où le juge donne la même note que les humains, critère par critère. Avec des critères OUI/NON, il est gonflé par le hasard : un juge qui répond toujours OUI atteint 85 % si 85 % des synthèses sont bonnes.
+- **k de Cohen** : accord corrigé du hasard, k = (p_o − p_e) / (1 − p_e). 0 = pas mieux que le hasard, 1 = accord parfait ; ≥ 0,6 est considéré comme un accord substantiel.
 - **Intervalle de confiance** : fourchette dans laquelle se situe probablement la vraie valeur. Avec un petit dataset, elle est large : un accord de 80 % mesuré sur peu de cas peut correspondre à une valeur réelle sensiblement plus basse ou plus haute.
 - **Significativité statistique** : indique si l'écart entre deux versions est réel ou s'il pourrait venir du hasard.
 
@@ -129,7 +130,7 @@ Le pipeline (`eval/`) lit `params.yaml` et :
 
 1. **valide le juge** contre les annotations humaines ;
 2. **évalue la configuration candidate** sur le val set ;
-3. **la compare à la version en production** dans les mêmes conditions (même dataset, même juge, même modèle). Les résultats existants de la version en production sont réutilisés s'ils ont été obtenus dans ces conditions ; sinon, elle est réévaluée. Si seule la version du dataset change, la version en production est réévaluée et devient la nouvelle référence, sans comparaison ;
+3. **la compare à la version en production** dans les mêmes conditions (même dataset, même juge, même modèle, même mode de serving). Les résultats existants de la version en production sont réutilisés s'ils ont été obtenus dans ces conditions ; sinon, elle est réévaluée. Si seule la version du dataset change, la version en production est réévaluée et devient la nouvelle référence, sans comparaison ;
 4. **stocke les résultats** de chaque évaluation, avec la configuration et les versions utilisées.
 
 ### Automatisation
