@@ -41,9 +41,9 @@ src: ./pages/06-evaluate-a-judge.md
 ---
 
 ---
-src: ./pages/08-goal-smart.md
+src: ./pages/08-improvement-process.md
 ---
 
 ---
-src: ./pages/09-improvement-process.md
+src: ./pages/09-goal-smart.md
 ---
