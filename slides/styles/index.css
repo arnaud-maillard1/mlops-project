@@ -1,9 +1,9 @@
 .slidev-layout {
   color: black;
   background: white;
-  padding-top: 1.8rem;
   h1 {
     color: #00609c;
     font-weight: 450;
+    margin-top: -0.5rem;
   }
 }

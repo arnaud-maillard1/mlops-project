@@ -10,6 +10,9 @@ transition: slide-left
 comark: true
 colorSchema: light
 base: /mlops-project/
+exportFilename: llm-as-a-judge
+export:
+  withClicks: false
 ---
 
 # LLM as a Judge
