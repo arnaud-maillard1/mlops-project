@@ -10,10 +10,11 @@
 
 // Part des requêtes tracées, latence p50 et p95 mesurée.
 
-== Reproducibility (O2) <sec-results-o2>
+== Annotated dataset (O2) <sec-results-o2>
 
-// Reconstruction depuis une copie propre du dépôt, variation du taux de réussite sur
-// 3 exécutions.
+// Nombre de cas et répartition par domaine (indentation, orthodontie), taille du train
+// et du val, k de Cohen entre les deux annotateurs sur le sous-ensemble commun, hash de
+// l'export.
 
 == Reliable evaluation (O3) <sec-results-o3>
 

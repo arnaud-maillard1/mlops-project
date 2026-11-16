@@ -1,11 +1,11 @@
 # MLOps project - Continuous evaluation of a local LLM with LLM-as-a-judge
 
-This repository adds an MLOps layer to the local LLM we are setting up for Hugo and Arnaud's team, to evaluate and improve its answers continuously. Requests are traced in Langfuse, and a selection of them (problematic, well-rated and ordinary cases) feeds an annotated dataset. An LLM judge, validated against human labels, compares each new configuration (system prompt, parameters) with the one in production. The evaluation and comparison are automated in a CI pipeline, executed by a runner hosted on the server.
+This repository adds an MLOps layer to the local LLM we are setting up for Hugo and Arnaud's team, to evaluate and improve its answers continuously. Requests are traced in Langfuse, and a sample of them feeds a dataset annotated by the team. An LLM judge, validated against human labels, compares each new configuration (system prompt, parameters) with the one in production. The evaluation and comparison are automated in a CI pipeline, executed by a runner hosted on the server.
 
 ## Improvement loop
 
-1. **Production**: users send requests, the LLM answers with the current configuration (vN), and users can rate each answer (thumbs up or down) with a short comment.
-2. **Collection**: the trace (input, answer, configuration version) and the rating are stored in Langfuse. A selection of traces is made regularly: thumbs down, thumbs up and a sample of unrated ones.
+1. **Production**: users send requests, and the LLM answers with the current configuration (vN).
+2. **Collection**: the trace (input, answer, configuration version) is stored in Langfuse. A sample of summary traces is selected regularly.
 3. **Annotation**: the developers annotate the selected cases in Langfuse against criteria defined for a specific use case (e.g. use case: summarizing a scientific paper; criteria: coverage, fidelity). Each criterion is answered with YES or NO. All the annotated cases now form a dataset.
 4. **Dataset**: the dataset is exported as a frozen, versioned file and split into a train set and a validation set.
 5. **Judge validation**: the developers tune the judge prompt on the annotated cases of the train set, then its agreement with the human labels is measured on the validation set.

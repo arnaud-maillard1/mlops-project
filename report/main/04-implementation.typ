@@ -8,7 +8,7 @@
 == Tracing <sec-tracing>
 
 // Tâche 1. Langfuse et callback LiteLLM, requêtes de synthèse tracées avec la version de
-// configuration, pouces et commentaires enregistrés comme scores, latence p50 et p95
+// configuration, latence p50 et p95
 // avec 4 utilisateurs simulés.
 
 == Dataset <sec-dataset>

@@ -3,8 +3,8 @@
 <div class="flex items-stretch gap-2 mt-6 text-sm">
 
 <div v-click class="phase">
-  <div class="phase-title">① Collect <span class="tag">O1</span></div>
-  <div class="step">Production vN<br/>users 👍 / 👎</div>
+  <div class="phase-title">① Collect <span class="tag">O1</span> <span class="tag">O2</span></div>
+  <div class="step">Production vN<br/>traced in Langfuse</div>
   <div class="arrow">↓</div>
   <div class="step">Selected traces<br/>YES / NO on fidelity, coverage and format</div>
   <div class="arrow">↓</div>
@@ -76,10 +76,11 @@
 </style>
 
 <!--
-- Read left to right. Everything is versioned in Git (params.yaml, dataset, judge prompt) → O2 covers the whole loop.
-- [click] ① Users rate answers; we select thumbs down, thumbs up and a sample of unrated traces; developers annotate them YES/NO per criterion; frozen dataset split into train / val.
+- Read left to right. Everything is versioned in Git (params.yaml, dataset, judge prompt), so every score can be traced back and replayed.
+- [click] ① Every request is traced in Langfuse; we select a sample of summary traces; developers annotate them YES/NO per criterion; frozen dataset split into train / val.
 - [click] ② First job of the judge (amber): validated against the human labels — can we trust it?
+  Cohen's k = agreement between judge and humans, minus the agreement expected by chance: k = (p_o − p_e) / (1 − p_e), with p_o the observed agreement and p_e the chance agreement. Example: 85 % of summaries are good and a lazy judge always says YES → p_o = 0.85, p_e = 0.85, k = 0. Scale: 0 = chance, 0.4–0.6 moderate, 0.6–0.8 substantial (our target), > 0.8 almost perfect, 1 = perfect. We use it because our labels are binary and mostly YES, so raw agreement looks high even for a useless judge.
 - [click] ③ Second job (blue): grades vN and vN+1 on the val set — is the new version better? Run by the self-hosted CI runner when params.yaml changes. Promotion stays manual, only with a significant gain; then the loop starts again.
 - [click] Timeline: today we present the plan and V0; tracing + baseline by 23.11.
-- The O1, O3 and O4 tags point to the objectives on the next slide. Transition: how do we know each step works? With SMART objectives.
+- The O1 to O4 tags point to the objectives on the next slide. Transition: how do we know each step works? With SMART objectives.
 -->

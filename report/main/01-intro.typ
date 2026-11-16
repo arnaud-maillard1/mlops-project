@@ -13,7 +13,7 @@
 
 == Objectives <sec-objectives>
 
-// Hugo. Objectif global et tableau SMART O1 à O4 : traçabilité, reproductibilité,
+// Hugo. Objectif global et tableau SMART O1 à O4 : traçabilité, dataset annoté,
 // évaluation fiable, comparaison automatisée. Source : docs/projet-mlops.md, section 6
 // (les dates sont encore à compléter). Le chapitre des résultats (@chap-results) reprend
 // les mêmes objectifs un par un.
