@@ -17,7 +17,7 @@
 
 <div class="p-3 bg-gray-50 rounded-lg border border-gray-200">
   <b>O1: Traceability</b><br/>
-  <span v-mark="{ at: 5, type: 'highlight', color: '#fecaca', multiline: true }">By 23.11, </span>
+  <span v-mark="{ at: 5, type: 'highlight', color: '#fecaca', multiline: true }">By 14.12, </span>
   <span v-mark="{ at: 1, type: 'highlight', color: '#bfdbfe', multiline: true }">trace every summary request with its configuration version, </span>
   <span v-mark="{ at: 3, type: 'highlight', color: '#fde68a', multiline: true }">using LiteLLM's built-in Langfuse callback: </span>
   <span v-mark="{ at: 2, type: 'highlight', color: '#bbf7d0', multiline: true }">100 % of requests traced, latency p50 and p95 measured with 4 simulated users. </span>
@@ -26,7 +26,7 @@
 
 <div class="p-3 bg-gray-50 rounded-lg border border-gray-200">
   <b>O2: Reproducibility</b><br/>
-  <span v-mark="{ at: 5, type: 'highlight', color: '#fecaca', multiline: true }">By 30.11, </span>
+  <span v-mark="{ at: 5, type: 'highlight', color: '#fecaca', multiline: true }">By 14.12, </span>
   <span v-mark="{ at: 1, type: 'highlight', color: '#bfdbfe', multiline: true }">rebuild the system from a clean clone and rerun the evaluation, </span>
   <span v-mark="{ at: 3, type: 'highlight', color: '#fde68a', multiline: true }">thanks to Docker and configuration and data versioned in Git: </span>
   <span v-mark="{ at: 2, type: 'highlight', color: '#bbf7d0', multiline: true }">the pass rate varies by at most 3 points over 3 runs. </span>
@@ -35,7 +35,7 @@
 
 <div class="p-3 bg-gray-50 rounded-lg border border-gray-200">
   <b>O3: Reliable judge</b><br/>
-  <span v-mark="{ at: 5, type: 'highlight', color: '#fecaca', multiline: true }">By 07.12, </span>
+  <span v-mark="{ at: 5, type: 'highlight', color: '#fecaca', multiline: true }">By 14.12, </span>
   <span v-mark="{ at: 1, type: 'highlight', color: '#bfdbfe', multiline: true }">a judge that agrees with human labels on fidelity, coverage and format, </span>
   <span v-mark="{ at: 3, type: 'highlight', color: '#fde68a', multiline: true }">with binary, verifiable criteria and a small set annotated by the team: </span>
   <span v-mark="{ at: 2, type: 'highlight', color: '#bbf7d0', multiline: true }">Cohen's k ≥ 0.6 on each criterion, on held-out data. </span>
