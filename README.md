@@ -26,13 +26,14 @@ mlops-llm/
 ├── infra/
 │   ├── service/                # copy of the team's LLM service, never edited
 │   │   └── UPSTREAM_COMMIT     # commit of the team repo the copy comes from
+│   ├── service-local/          # local dev config (Ollama, no GPU required)
+│   │   ├── compose.yaml        # override for local dev
+│   │   ├── litellm/
+│   │   └── secrets/
 │   └── mlops/                  # MLOps stack added next to the service
-│       ├── compose.mlops.yaml
-│       ├── litellm/
-│       ├── langfuse/
+│       ├── compose.langfuse.yaml
 │       ├── runner/
-│       ├── mlops.sh
-│       └── .env.mlops.example
+│       └── ...
 ├── params.yaml                 # configuration in production
 ├── eval/                       # evaluation pipeline, run manually or by the CI runner
 ├── .github/workflows/          # CI: evaluation and report
@@ -43,9 +44,70 @@ mlops-llm/
 ```
 
 - **`infra/service/`**: copy of Hugo and Arnaud's team's LLM service (vLLM, LiteLLM, Caddy), without secrets. It is never edited directly, only replaced by a new copy of the team's repository, and `UPSTREAM_COMMIT` records the copied version.
+- **`infra/service-local/`**: local development configuration using Ollama instead of vLLM (no NVIDIA GPU required). See [Local Development](#local-development) below.
 - **`infra/mlops/`**: everything the project adds to the service and `runner/` contains the setup of the self-hosted CI runner.
 - **`params.yaml`**: the configuration in production (model, system prompt, generation parameters, judge, dataset version). Every improvement proposal is a change to this file, evaluated before it can go to production.
 - **`eval/`**: the pipeline that compares the production version with the candidate version and validates the judge against human annotations. It can be run manually or by the CI runner.
 - **`.github/workflows/`**: CI workflows that run the evaluation pipeline on the server when requested and publish its report. Putting a configuration in production remains a manual step.
 - **`docs/`**: project documentation (topic, design, setup and usage), with diagrams and images in `docs/assets/`.
 - **`report/`**: the course report, written in Typst.
+
+## Local Development
+
+Two backends are supported:
+- **Ollama** : Apple Silicon or Linux without NVIDIA GPU
+- **CUDA** : Linux with NVIDIA GPU (faster for evaluations)
+
+### 1. Start Langfuse
+
+```bash
+cd infra/mlops
+docker compose -f compose.langfuse.yaml up -d
+# Wait ~30s, then open http://localhost:3001
+# Create an account, a project, and get API keys (Settings → API Keys)
+```
+
+### 2. Configure secrets
+
+```bash
+cd ../service-local
+cp secrets/litellm.env.example secrets/litellm.env
+cp secrets/postgres.env.example secrets/postgres.env
+cp secrets/open-webui.env.example secrets/open-webui.env
+# Edit secrets/litellm.env with your Langfuse keys
+```
+
+### 3. Choose backend and start
+
+**Option A: Ollama** (no GPU required)
+
+```bash
+# Install Ollama and pull model
+ollama pull qwen2.5:7b
+
+# Select Ollama config
+cd litellm && ln -sf config.ollama.yaml config.yaml && cd ..
+
+# Start services
+docker compose -f ../service/compose.yaml -f compose.ollama.yaml up -d
+```
+
+**Option B: CUDA** (NVIDIA GPU)
+
+```bash
+# Select CUDA config
+cd litellm && ln -sf config.cuda.yaml config.yaml && cd ..
+
+# Start services
+docker compose -f ../service/compose.yaml -f compose.cuda.yaml up -d
+```
+
+### Services
+
+| Service | URL |
+|---------|-----|
+| Open WebUI | http://localhost:3000 |
+| LiteLLM API | http://localhost:4000 |
+| Langfuse | http://localhost:3001 |
+
+**Verify tracing:** After a chat in Open WebUI, traces appear in Langfuse → Traces.
