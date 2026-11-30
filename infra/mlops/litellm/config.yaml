@@ -1,0 +1,21 @@
+# LiteLLM config with Langfuse tracing
+# This is a copy of infra/service/litellm/config.yaml with callbacks added.
+# Keep the base config in sync with upstream!
+
+# Single alias "main" for every client, whatever the active mode.
+model_list:
+  - model_name: main
+    litellm_params:
+      model: hosted_vllm/main
+      api_base: http://vllm:8000/v1
+      api_key: "none"   # vLLM is only reachable on the internal Docker network
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
+  database_url: os.environ/DATABASE_URL
+  disable_env_credential_login: true   # UI login only with database accounts; the master key still works on the API
+
+litellm_settings:
+  # Langfuse OTEL callback for v4 tracing
+  # Captures model, tokens, cost, latency automatically
+  callbacks: ["langfuse_otel"]
