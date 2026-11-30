@@ -1,0 +1,29 @@
+# Tracing overlay for meduse-llm stack
+# Adds Langfuse OTEL tracing to LiteLLM without modifying infra/service/ files
+#
+# Usage (from infra/service/):
+#   docker compose -f compose.yaml -f ../mlops/compose.tracing.yaml up -d litellm
+#
+# IMPORTANT: A plain `docker compose up -d` in infra/service/ will restart
+# LiteLLM WITHOUT tracing. Always use the full command above.
+
+services:
+  litellm:
+    # Override config to add langfuse_otel callback
+    volumes:
+      - ../mlops/litellm/config.yaml:/app/config.yaml:ro
+    # Load both original secrets and Langfuse keys
+    env_file:
+      - secrets/litellm.env
+      - ../mlops/secrets/langfuse.env
+    environment:
+      # Point to langfuse-web on the shared mlops network
+      LANGFUSE_HOST: http://langfuse-web:3000
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://langfuse-web:3000
+    networks:
+      - default   # Keep access to vllm and postgres
+      - mlops     # Join shared network to reach langfuse-web
+
+networks:
+  mlops:
+    external: true  # Created by langfuse-local stack

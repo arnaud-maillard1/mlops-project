@@ -1,8 +1,12 @@
-# Langfuse v4 self-hosted for production
+# Langfuse v4 self-hosted
 # Based on official: https://github.com/langfuse/langfuse/blob/main/docker-compose.yml
-# Usage:
-#   1. Copy .env.example to .env and adjust values
-#   2. docker compose -f compose.langfuse.yaml up -d
+#
+# Usage (local):
+#   docker compose -f compose.langfuse.yaml up -d
+#
+# Usage (meduse, with LiteLLM tracing):
+#   1. Start Langfuse first: docker compose -f compose.langfuse.yaml up -d
+#   2. Then start meduse-llm with tracing overlay (see README.md)
 
 name: langfuse-local
 
@@ -59,8 +63,14 @@ services:
     image: docker.langfuse.com/langfuse/langfuse:4
     restart: unless-stopped
     depends_on: *langfuse-depends-on
+    ports:
+      # Localhost only: access via SSH tunnel (ssh -L 3001:127.0.0.1:3001 meduse)
+      - "127.0.0.1:3001:3000"
     environment:
       <<: *langfuse-env
+    networks:
+      - default
+      - mlops  # Shared network for LiteLLM to send traces
 
   caddy:
     image: caddy:2
@@ -135,6 +145,13 @@ services:
       interval: 3s
       timeout: 10s
       retries: 10
+
+networks:
+  default:
+    # Internal network for Langfuse services only
+  mlops:
+    # Shared network: LiteLLM joins this to reach langfuse-web
+    name: mlops  # Fixed name, no project prefix
 
 volumes:
   langfuse-postgres-data:
