@@ -1,6 +1,8 @@
-# Langfuse v4 self-hosted for local development
+# Langfuse v4 self-hosted for production
 # Based on official: https://github.com/langfuse/langfuse/blob/main/docker-compose.yml
-# Usage: docker compose -f compose.langfuse.yaml up -d
+# Usage:
+#   1. Copy .env.example to .env and adjust values
+#   2. docker compose -f compose.langfuse.yaml up -d
 
 name: langfuse-local
 
@@ -15,35 +17,35 @@ x-langfuse-depends-on: &langfuse-depends-on
     condition: service_healthy
 
 x-langfuse-env: &langfuse-env
-  DATABASE_URL: postgresql://postgres:postgres@postgres:5432/postgres
-  NEXTAUTH_URL: http://localhost:3001
-  NEXTAUTH_SECRET: localsecret123456789
-  SALT: localsalt123456789
-  ENCRYPTION_KEY: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+  DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-postgres}
+  NEXTAUTH_URL: ${NEXTAUTH_URL:-https://localhost:3443}
+  NEXTAUTH_SECRET: ${NEXTAUTH_SECRET:-localsecret123456789}
+  SALT: ${SALT:-localsalt123456789}
+  ENCRYPTION_KEY: ${ENCRYPTION_KEY:-0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef}
   TELEMETRY_ENABLED: "false"
   # ClickHouse
   CLICKHOUSE_MIGRATION_URL: clickhouse://clickhouse:9000
   CLICKHOUSE_URL: http://clickhouse:8123
-  CLICKHOUSE_USER: clickhouse
-  CLICKHOUSE_PASSWORD: clickhouse
+  CLICKHOUSE_USER: ${CLICKHOUSE_USER:-clickhouse}
+  CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:-clickhouse}
   CLICKHOUSE_CLUSTER_ENABLED: "false"
   # S3 (MinIO)
   LANGFUSE_S3_EVENT_UPLOAD_BUCKET: langfuse
   LANGFUSE_S3_EVENT_UPLOAD_REGION: auto
-  LANGFUSE_S3_EVENT_UPLOAD_ACCESS_KEY_ID: minio
-  LANGFUSE_S3_EVENT_UPLOAD_SECRET_ACCESS_KEY: miniosecret
+  LANGFUSE_S3_EVENT_UPLOAD_ACCESS_KEY_ID: ${MINIO_ROOT_USER:-minio}
+  LANGFUSE_S3_EVENT_UPLOAD_SECRET_ACCESS_KEY: ${MINIO_ROOT_PASSWORD:-miniosecret}
   LANGFUSE_S3_EVENT_UPLOAD_ENDPOINT: http://minio:9000
   LANGFUSE_S3_EVENT_UPLOAD_FORCE_PATH_STYLE: "true"
   LANGFUSE_S3_MEDIA_UPLOAD_BUCKET: langfuse
   LANGFUSE_S3_MEDIA_UPLOAD_REGION: auto
-  LANGFUSE_S3_MEDIA_UPLOAD_ACCESS_KEY_ID: minio
-  LANGFUSE_S3_MEDIA_UPLOAD_SECRET_ACCESS_KEY: miniosecret
+  LANGFUSE_S3_MEDIA_UPLOAD_ACCESS_KEY_ID: ${MINIO_ROOT_USER:-minio}
+  LANGFUSE_S3_MEDIA_UPLOAD_SECRET_ACCESS_KEY: ${MINIO_ROOT_PASSWORD:-miniosecret}
   LANGFUSE_S3_MEDIA_UPLOAD_ENDPOINT: http://minio:9000
   LANGFUSE_S3_MEDIA_UPLOAD_FORCE_PATH_STYLE: "true"
   # Redis
   REDIS_HOST: redis
   REDIS_PORT: 6379
-  REDIS_AUTH: redispassword
+  REDIS_AUTH: ${REDIS_PASSWORD:-redispassword}
 
 services:
   langfuse-worker:
@@ -57,22 +59,33 @@ services:
     image: docker.langfuse.com/langfuse/langfuse:4
     restart: unless-stopped
     depends_on: *langfuse-depends-on
-    ports:
-      - "3001:3000"
     environment:
       <<: *langfuse-env
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "3443:3443"
+    environment:
+      LANGFUSE_HOST: ${LANGFUSE_HOST:-localhost:3443}
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - langfuse-caddy-data:/data
+    depends_on:
+      - langfuse-web
 
   postgres:
     image: docker.io/postgres:17
     restart: unless-stopped
     environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: postgres
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-postgres}
     volumes:
       - langfuse-postgres-data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres}"]
       interval: 3s
       timeout: 3s
       retries: 10
@@ -83,8 +96,8 @@ services:
     user: "101:101"
     environment:
       CLICKHOUSE_DB: default
-      CLICKHOUSE_USER: clickhouse
-      CLICKHOUSE_PASSWORD: clickhouse
+      CLICKHOUSE_USER: ${CLICKHOUSE_USER:-clickhouse}
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:-clickhouse}
     volumes:
       - langfuse-clickhouse-data:/var/lib/clickhouse
       - langfuse-clickhouse-logs:/var/log/clickhouse-server
@@ -101,8 +114,8 @@ services:
     entrypoint: sh
     command: -c 'mkdir -p /data/langfuse && minio server --address ":9000" --console-address ":9001" /data'
     environment:
-      MINIO_ROOT_USER: minio
-      MINIO_ROOT_PASSWORD: miniosecret
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minio}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-miniosecret}
     volumes:
       - langfuse-minio-data:/data
     healthcheck:
@@ -114,11 +127,11 @@ services:
   redis:
     image: docker.io/redis:7
     restart: unless-stopped
-    command: --requirepass redispassword --maxmemory-policy noeviction
+    command: --requirepass ${REDIS_PASSWORD:-redispassword} --maxmemory-policy noeviction
     volumes:
       - langfuse-redis-data:/data
     healthcheck:
-      test: ["CMD", "redis-cli", "-a", "redispassword", "ping"]
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD:-redispassword}", "ping"]
       interval: 3s
       timeout: 10s
       retries: 10
@@ -129,3 +142,4 @@ volumes:
   langfuse-clickhouse-logs:
   langfuse-minio-data:
   langfuse-redis-data:
+  langfuse-caddy-data:

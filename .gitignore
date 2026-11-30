@@ -2,3 +2,8 @@
 .DS_Store
 .agents/
 .claude/
+
+# Environment files (contain secrets)
+.env
+.env.local
+.env.*.local

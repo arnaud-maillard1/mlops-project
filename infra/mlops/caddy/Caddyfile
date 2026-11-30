@@ -1,0 +1,4 @@
+{$LANGFUSE_HOST:localhost:3443} {
+	tls internal
+	reverse_proxy langfuse-web:3000
+}
