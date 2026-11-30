@@ -7,6 +7,22 @@ The code is split in two packages:
 - `dataset/`: schema of a dataset case (shared with the pipeline) and export of the annotated cases from Langfuse;
 - `pipeline/`: stages of `dvc.yaml` (generation, judging, judge validation, scoring) and the comparison with the production version.
 
+## Usage
+
+Dependencies are declared in `pyproject.toml` and installed by [uv](https://docs.astral.sh/uv/). Commands run from the repository root.
+
+```bash
+uv run python -m eval.dataset.export --version v3
+```
+
+The dataset contract is `dataset/schema.py`: a source (`dataset/sources.py`) provides `Case` objects, the export writes them with a `DatasetMeta`, and the pipeline reads the cases with `load_cases`.
+
+To get a fake dataset, `--source fake` exports invented cases (`dataset/fake_traces.json`) into `datasets/fake/`, which Git ignores. To run the pipeline on it locally, set `dataset.version: fake` in `params.yaml`; never commit that change.
+
+```bash
+uv run python -m eval.dataset.export --version fake --source fake
+```
+
 ## Functional requirements
 
 - **Evaluation**: the pipeline evaluates the candidate configuration on the validation set with the validated judge.

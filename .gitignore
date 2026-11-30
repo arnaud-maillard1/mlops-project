@@ -12,3 +12,6 @@
 __pycache__/
 *.pyc
 .venv/
+
+# Local fake dataset (eval/dataset/fake_traces.json), never committed
+datasets/fake/
