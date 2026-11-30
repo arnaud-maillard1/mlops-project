@@ -107,7 +107,7 @@ Tout est versionné dans Git ; les sorties par cas du pipeline sont gérées par
 | Configuration : modèle et sa révision, prompt système, paramètres de génération, juge (prompt et paramètres), version du dataset | `params.yaml` |
 | Serving | `infra/service/`, copie du dépôt de l'équipe, et `UPSTREAM_COMMIT`, qui indique la version copiée |
 | Stack MLOps : override Docker, configuration LiteLLM avec le callback Langfuse, Langfuse, installation du runner | `infra/mlops/` |
-| Dataset (questions, points clés, annotations) | `datasets/<version>/` (train, val et provenance), exports figés depuis Langfuse par un script, avec le hash du val set dans `meta.json` ; la version utilisée est choisie dans `params.yaml`. Les documents confidentiels sont retirés avant l'export |
+| Dataset (questions, points clés, annotations) | `datasets/<version>/` (train, val et provenance), exports figés depuis Langfuse par un script, avec le hash du val set dans `meta.json` ; la version utilisée est choisie dans `params.yaml` |
 | Résultats d'évaluation, avec la configuration et les versions utilisées | Résumé de chaque évaluation (métriques, rapport, versions utilisées) dans `results/pr<N>_<version>/` ; réponses et verdicts par cas dans le remote DVC, référencés par `dvc.lock` ; les scores du juge sont aussi conservés dans Langfuse |
 
 Exemple de `params.yaml` (valeurs illustratives) :

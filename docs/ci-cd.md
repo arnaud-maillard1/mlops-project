@@ -90,7 +90,6 @@ The annotations live in Langfuse, which keeps changing, so the pipeline never re
 2. `python -m eval.dataset.export --version v3`:
    - pulls the annotated items: request, document, expected key points, annotated answer, human labels per criterion, Langfuse trace id;
    - computes `document_id`, a hash of the document text, so that all the requests about the same paper share it;
-   - removes the confidential documents;
    - assigns each item to train or val with the stable rule below;
    - writes `datasets/v3/train.jsonl`, `datasets/v3/val.jsonl` and `datasets/v3/meta.json`.
 
@@ -132,7 +131,7 @@ A new version only adds items, and all the items about a document always stay on
 
 ### Git rather than DVC for the dataset files
 
-The articles are public and the volume is small (about 60 documents), so the dataset stays in Git: its diff is reviewed in the PR like code, and members without access to the server can read it. `dvc add datasets/<version>` becomes worth it if real user requests (possibly confidential) or a much larger volume are added; only `datasets/<version>.dvc` would then be in Git.
+The articles are public and the volume is small (about 60 documents), so the dataset stays in Git: its diff is reviewed in the PR like code, and members without access to the server can read it. `dvc add datasets/<version>` becomes worth it if real user requests or a much larger volume are added; only `datasets/<version>.dvc` would then be in Git.
 
 Rejected alternatives:
 
@@ -190,7 +189,6 @@ The results of a run are committed next to the configuration they evaluate. With
 - **Reproducibility.** With a temperature above 0, answers vary between runs. A fixed `seed` is passed to vLLM and recorded in the manifest. A DVC cache hit returns the stored answers, which is the expected reuse; measuring the variance requires `dvc repro --force`.
 - **Evaluation traffic in Langfuse.** Evaluation requests go through LiteLLM like user requests, so they are traced. They are tagged (`metadata.env = eval`) and excluded from the sampling for annotation, otherwise they could end up in the dataset.
 - **Shared GPUs.** An evaluation slows down production requests. Latency measured during an evaluation is not production latency.
-- **Confidential content.** `results/` and the DVC outputs contain summaries of the dataset documents. The same filtering as for `datasets/` applies if real user requests are added to the dataset.
 - **Manual runs.** A run started by hand (`workflow_dispatch`, or on the server) without a PR is for debugging only and is not stored in `results/`.
 
 ## Open decisions
