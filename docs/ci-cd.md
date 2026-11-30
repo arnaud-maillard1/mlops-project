@@ -21,8 +21,10 @@ Putting a configuration in production is therefore a manual step: merging the PR
 
 | Workflow | Runs on | Trigger | Does |
 |---|---|---|---|
-| `eval.yml` | self-hosted runner (GPU server) | PR to `main` touching `params.yaml`, `dvc.yaml`, `datasets/**` or `eval/**`; manual (`workflow_dispatch`) | Steps 2 to 5 of the overview |
+| `eval.yml` | self-hosted runner (GPU server) | PR to `main` touching `params.yaml`, `dvc.yaml`, `datasets/**`, `eval/pipeline/**` or `eval/dataset/schema.py`; manual (`workflow_dispatch`) | Steps 2 to 5 of the overview |
 | `promote.yml` | self-hosted runner | push to `main` touching `params.yaml` | Tags `prod/<version>`, applies the configuration (no GPU needed) |
+
+The code is split in two packages: `eval/dataset/` builds the frozen datasets (schema of a case, shared with the pipeline; export from Langfuse), and `eval/pipeline/` holds the stages of `dvc.yaml` and the comparison. A change to the export code alone does not trigger an evaluation, since it changes neither a dataset nor the way one is evaluated.
 
 `eval.yml` uses a single concurrency group (`eval-gpu`): only one evaluation uses the GPUs at a time, and a new push to a PR cancels the run in progress for that PR.
 
@@ -37,7 +39,7 @@ A PR changes exactly one of `generation`, `judge`, `dataset` or the evaluation c
 | `generation.*` | `generate`, `judge`, `score` | Comparison with vN (same dataset, same judge, same model) |
 | `judge.*` | `validate_judge`, `judge`, `score` | Judge validation, then vN re-judged: new baseline, no comparison |
 | `dataset.*` | `validate_judge`, `generate`, `judge`, `score` | Dataset checks (see [Dataset](#dataset)), judge validation on the new annotations, vN evaluated: new baseline, no comparison |
-| Evaluation code (`eval/`) | stages whose script changed | New baseline, no comparison |
+| Evaluation code (`eval/pipeline/`, shared schema `eval/dataset/schema.py`) | stages whose script changed | New baseline, no comparison |
 | `model.*`, `serving_mode` | none | CI fails: changing the served model requires a manual restart of the service (see [Open decisions](#open-decisions)) |
 | `version` only, comments | none | Skipped |
 
@@ -54,27 +56,27 @@ The stages are declared in `dvc.yaml`. Each one lists the scripts, files and sec
 # dvc.yaml (sketch)
 stages:
   generate:
-    cmd: python eval/generate.py
-    deps: [eval/generate.py, datasets/${dataset.version}/val.jsonl, infra/service/UPSTREAM_COMMIT]
+    cmd: python -m eval.pipeline.generate
+    deps: [eval/pipeline/generate.py, eval/dataset/schema.py, datasets/${dataset.version}/val.jsonl, infra/service/UPSTREAM_COMMIT]
     params: [model, generation]
     outs: [out/answers.jsonl]
   judge:
-    cmd: python eval/judge.py
-    deps: [eval/judge.py, out/answers.jsonl]
+    cmd: python -m eval.pipeline.judge
+    deps: [eval/pipeline/judge.py, out/answers.jsonl]
     params: [judge]
     outs: [out/verdicts.jsonl]
   validate_judge:
-    cmd: python eval/validate_judge.py
-    deps: [eval/validate_judge.py, datasets/${dataset.version}/val.jsonl]
+    cmd: python -m eval.pipeline.validate_judge
+    deps: [eval/pipeline/validate_judge.py, eval/dataset/schema.py, datasets/${dataset.version}/val.jsonl]
     params: [judge]
     metrics: [out/judge_validation.json: {cache: false}]
   score:
-    cmd: python eval/score.py
-    deps: [eval/score.py, out/verdicts.jsonl]
+    cmd: python -m eval.pipeline.score
+    deps: [eval/pipeline/score.py, out/verdicts.jsonl]
     metrics: [out/metrics.json: {cache: false}]
 ```
 
-The paired comparison between vN and vN+1 involves two revisions, which a DVC pipeline does not express. It is a CI step after `dvc repro` (`eval/compare.py`), using vN's verdicts fetched with `dvc get --rev main`.
+The paired comparison between vN and vN+1 involves two revisions, which a DVC pipeline does not express. It is a CI step after `dvc repro` (`eval/pipeline/compare.py`), using vN's verdicts fetched with `dvc get --rev main`.
 
 The dataset path is built from `dataset.version` through DVC's templating, which reads `params.yaml` (see [Dataset](#dataset)).
 
@@ -85,44 +87,47 @@ The annotations live in Langfuse, which keeps changing, so the pipeline never re
 ### Export
 
 1. The team annotates the selected cases in Langfuse.
-2. `python eval/export_dataset.py --version v3`:
+2. `python -m eval.dataset.export --version v3`:
    - pulls the annotated items: request, document, expected key points, annotated answer, human labels per criterion, Langfuse trace id;
+   - computes `document_id`, a hash of the document text, so that all the requests about the same paper share it;
    - removes the confidential documents;
    - assigns each item to train or val with the stable rule below;
-   - writes `datasets/v3/train.jsonl`, `datasets/v3/val.jsonl` and `datasets/v3/meta.json`;
-   - updates the `dataset` block of `params.yaml`.
-3. A PR adds `datasets/v3/` and the change to `params.yaml`. CI validates the judge on the new val set and evaluates vN on it: the results become the new baseline (see [What gets run](#what-gets-run)).
+   - writes `datasets/v3/train.jsonl`, `datasets/v3/val.jsonl` and `datasets/v3/meta.json`.
 
-`meta.json` records the provenance: Langfuse dataset name, export date, number of items per domain and per split, split rule, trace ids excluded and why.
+   It does not touch `params.yaml`: exporting a version and deciding to use it are separate steps.
+3. A PR adds `datasets/v3/`; CI runs the dataset checks (see [CI checks on a dataset PR](#ci-checks-on-a-dataset-pr)).
+4. When the team decides to use it, a PR sets the `dataset` block of `params.yaml` by hand, with the `sha256` taken from `meta.json`. CI validates the judge on the new val set and evaluates vN on it: the results become the new baseline (see [What gets run](#what-gets-run)).
+
+`meta.json` records the provenance: Langfuse dataset name, export date, number of items per domain and per split, split rule, trace ids excluded and why, and the sha256 of `val.jsonl`.
 
 ### Reference in `params.yaml`
 
 ```yaml
 dataset:
   version: v3        # folder datasets/v3/
-  sha256: 9f2c...    # hash of datasets/v3/val.jsonl, written by the export script
+  sha256: 9f2c...    # hash of datasets/v3/val.jsonl, copied from datasets/v3/meta.json
 ```
 
-Both fields are written by the export script, never by hand. `version` is part of the "same conditions" of a comparison, and lets `dvc params diff` detect a dataset change. `sha256` duplicates what `dvc.lock` records, but it is kept on purpose: objective O2 asks for it, and CI checks it against the file, which catches an edit of a frozen version independently of DVC. It covers `val.jsonl` only, the one file the pipeline reads; the train set is used by people to tune the judge, and by DSPy.
+Both fields are set by hand when the team decides to use a version; `sha256` is copied from `meta.json` (or computed with `sha256sum datasets/v3/val.jsonl`). `version` is part of the "same conditions" of a comparison, and lets `dvc params diff` detect a dataset change. `sha256` duplicates what `dvc.lock` records, but it is kept on purpose: objective O2 asks for it, and CI checks it against the file, which catches an edit of a frozen version independently of DVC. It covers `val.jsonl` only, the one file the pipeline reads; the train set is used by people to tune the judge, and by DSPy.
 
 ### Stable train/val split
 
-An item that is in train in v2 and moves to val in v3 would be a leak: the judge was tuned on a case it is then validated on, which inflates its kappa. The split is therefore decided per item, not by a random draw at each export:
+An item that is in train in v2 and moves to val in v3 would be a leak: the judge was tuned on a case it is then validated on, which inflates its kappa. The same leak happens when two answers about the same paper end up on both sides. The split is therefore decided per document, not by a random draw at each export:
 
 ```
-split = "val" if int(sha256(trace_id), 16) % 100 < 30 else "train"
+split = "val" if int(sha256(document_id), 16) % 100 < 30 else "train"
 ```
 
-A new version only adds items, and an item always stays on the same side.
+A new version only adds items, and all the items about a document always stay on the same side.
 
 ### CI checks on a dataset PR
 
 | Check | Catches |
 |---|---|
 | Existing `datasets/<version>/` folders are unchanged compared to `main` | Edit of a frozen version |
-| `dataset.sha256` matches `datasets/<version>/val.jsonl` | Typo in `params.yaml`, export not rerun |
+| `dataset.sha256` matches `datasets/<version>/val.jsonl` | Copy error in `params.yaml` |
 | Items present in an earlier version keep their split | Train/val leak |
-| No item is in both train and val | Export bug |
+| No document has items in both train and val | Export bug |
 | At least 60 cases, both domains present | Objective O2 not met |
 
 ### Git rather than DVC for the dataset files

@@ -37,7 +37,12 @@ Ce projet de MLOps s'appuie donc sur ces piliers du MLOps :
 
 Le dataset est constitué à partir de demandes de synthèse envoyées par l'équipe du projet MLOps via le chat, sur des articles scientifiques en accès libre d'un domaine de l'équipe (analyse de mesures d'indentation ou orthodontie). Ces requêtes suivent le même chemin que celles des utilisateurs : elles sont tracées dans Langfuse, puis sélectionnées et annotées. Les requêtes réelles des autres utilisateurs pourront compléter le dataset par la suite.
 
-L'évaluation porte sur des critères vérifiables (fidélité au document, présence des points clés, respect du format), pas sur le style, qui relève des préférences de chacun.
+L'évaluation porte sur des critères vérifiables (fidélité au document, présence des points clés, respect du format), pas sur le style, qui relève des préférences de chacun. Par exemple :
+
+- **Fidélité** : chaque fait, chiffre et conclusion de la synthèse figure dans l'article, sans déformation (évaluée par le juge).
+- **Couverture** : la synthèse contient chacun des points clés de l'article (évaluée par le juge).
+
+Les **points clés** sont les 3 à 5 idées qu'une bonne synthèse d'un article doit contenir, par exemple son objectif, son résultat principal et sa limite principale. Un annotateur les rédige pour chaque article, avant de lire les synthèses. Le prompt du juge est le même pour tous les articles : les points clés lui indiquent ce qui compte dans un article donné. Sans eux, le juge déciderait lui-même de ce qui est important, et la couverture deviendrait un critère subjectif.
 
 Les notes des utilisateurs (pouce levé ou baissé) sont hors périmètre : la qualité des réponses est mesurée uniquement par le juge, validé sur les annotations de l'équipe.
 
@@ -71,7 +76,7 @@ Nouvelles versions du prompt et des paramètres, écrites à la main ou génér�
 
 | Objectif | Spécifique | Mesurable | Atteignable | Pertinent | Temporel |
 |---|---|---|---|---|---|
-| **O1 — Traçabilité** | Tracer les requêtes de la tâche de synthèse avec leur version (prompt, paramètres, modèle) | 100 % des requêtes tracées ; latence (p50 et p95) mesurée avec 4 utilisateurs simultanés simulés | Callback Langfuse natif de LiteLLM | Sans savoir quelle version a produit une réponse, aucune évaluation n'est exploitable | Mi-projet (14.12.2026) |
+| **O1 — Traçabilité** | Tracer les requêtes de la tâche de synthèse avec leur version (prompt, paramètres, modèle) | 100 % des requêtes tracées ; latence (p50 et p95) mesurée avec 4 utilisateurs simultanés simulés | Callback Langfuse natif de LiteLLM | Sans savoir quelle version a produit une réponse, aucune évaluation n'est exploitable | 14.12.2026 |
 | **O2 — Dataset annoté** | Constituer un dataset à partir d'un échantillon de traces Langfuse, annoté OUI/NON sur chaque critère, exporté figé et divisé en train et val | Au moins 60 cas couvrant les deux domaines (indentation et orthodontie) ; k de Cohen ≥ 0,7 entre deux annotateurs sur un sous-ensemble commun de 20 cas ; export versionné, avec son hash dans `params.yaml` | Files d'annotation et datasets intégrés à Langfuse ; articles en accès libre, annotés par l'équipe | Le juge est validé contre ces labels : si deux humains ne s'accordent pas entre eux, l'accord du juge avec eux n'a pas de sens | 14.12.2026 |
 | **O3 — Évaluation fiable** | Obtenir un juge dont les verdicts concordent avec les annotations humaines, critère par critère | k de Cohen ≥ 0,6 sur chaque critère, mesuré sur le val set (prompt du juge ajusté sur le train set uniquement), avec intervalle de confiance à 95 % et matrice de confusion | Critères binaires et vérifiables, petit dataset annoté par l'équipe | Le juge est le cœur du projet : s'il n'est pas fiable, ses scores n'ont aucune valeur | 14.12.2026 |
 | **O4 — Comparaison automatisée** | Comparer au moins une nouvelle version à la version en production sur le val set, dans les mêmes conditions (dataset, juge, modèle, mode de serving) | Comparaison exécutée par le runner CI ; écart de taux de réussite et significativité statistique rapportés ; résultats stockés | Runner auto-hébergé sur le serveur existant ; pipeline qui réutilise le juge validé en O3 ; une seule comparaison exigée | Démontre l'usage du juge pour prendre une décision, de manière automatisée | Présentation finale (14.12.2026) |
@@ -90,6 +95,8 @@ Les seuils sont des valeurs de départ, à ajuster une fois la baseline mesurée
 
 ## 7. Versioning et automatisation
 
+Cette section résume le fonctionnement prévu ; il est décrit en détail dans `docs/ci-cd.md`, qui fait référence en cas de divergence.
+
 ### Ce qui est versionné
 
 Tout est versionné dans Git ; les sorties par cas du pipeline sont gérées par DVC et référencées dans Git par `dvc.lock` :
@@ -100,7 +107,7 @@ Tout est versionné dans Git ; les sorties par cas du pipeline sont gérées par
 | Configuration : modèle et sa révision, prompt système, paramètres de génération, juge (prompt et paramètres), version du dataset | `params.yaml` |
 | Serving | `infra/service/`, copie du dépôt de l'équipe, et `UPSTREAM_COMMIT`, qui indique la version copiée |
 | Stack MLOps : override Docker, configuration LiteLLM avec le callback Langfuse, Langfuse, installation du runner | `infra/mlops/` |
-| Dataset (questions, points clés, annotations) | `datasets/<version>/` (train, val et provenance), exports figés depuis Langfuse par un script qui met aussi à jour la version et le hash dans `params.yaml`. Les documents confidentiels sont retirés avant l'export |
+| Dataset (questions, points clés, annotations) | `datasets/<version>/` (train, val et provenance), exports figés depuis Langfuse par un script, avec le hash du val set dans `meta.json` ; la version utilisée est choisie dans `params.yaml`. Les documents confidentiels sont retirés avant l'export |
 | Résultats d'évaluation, avec la configuration et les versions utilisées | Résumé de chaque évaluation (métriques, rapport, versions utilisées) dans `results/pr<N>_<version>/` ; réponses et verdicts par cas dans le remote DVC, référencés par `dvc.lock` ; les scores du juge sont aussi conservés dans Langfuse |
 
 Exemple de `params.yaml` (valeurs illustratives) :
@@ -110,6 +117,7 @@ version: summary-v1
 model:
   name: Qwen/Qwen3.8-Flash-Next
   revision: <hugging-face-commit-hash>
+  serving_mode: standard
 generation:
   system_prompt: |
     You summarize technical documents using this exact structure: ...
@@ -126,28 +134,28 @@ dataset:
   sha256: <hash de datasets/v2/val.jsonl>
 ```
 
-Le prompt système est le principal levier d'amélioration ; la température et le mode de raisonnement sont secondaires, et la longueur maximale n'est qu'une limite de sécurité. Changer le modèle servi demande de redémarrer le service : c'est une opération manuelle.
+Le prompt système est le principal levier d'amélioration ; la température et le mode de raisonnement sont secondaires, et la longueur maximale n'est qu'une limite de sécurité. Changer le modèle servi demande de redémarrer le service : c'est une opération manuelle, et la CI refuse une PR qui modifie le modèle ou le mode de serving.
 
-Le pipeline ne lit jamais les annotations directement dans Langfuse, où elles continuent d'évoluer. Un script d'export les fige dans `datasets/<version>/` et écrit la version et le hash du val set dans `params.yaml`. La CI vérifie ce hash et refuse toute modification d'une version déjà figée. La répartition entre train et val est déterminée par l'identifiant de chaque cas, et non tirée au hasard à chaque export : un cas garde ainsi sa place d'une version à l'autre, et le juge n'est jamais validé sur un cas sur lequel il a été ajusté. Le détail est décrit dans `docs/ci-cd.md`.
+Le pipeline ne lit jamais les annotations directement dans Langfuse, où elles continuent d'évoluer. Un script d'export les fige dans `datasets/<version>/`, avec le hash du val set dans `meta.json`. Utiliser une nouvelle version est une décision de l'équipe, distincte de l'export : elle indique cette version et son hash dans `params.yaml`. La CI vérifie ce hash et refuse toute modification d'une version déjà figée. La répartition entre train et val est déterminée par l'identifiant de chaque document (une empreinte de son texte, calculée par le script d'export), et non tirée au hasard à chaque export : toutes les réponses sur un même article restent du même côté d'une version à l'autre, et le juge n'est jamais validé sur un article sur lequel il a été ajusté. Le détail est décrit dans `docs/ci-cd.md`.
 
 ### Pipeline d'évaluation
 
 Le pipeline (`eval/`) lit `params.yaml` et :
 
-1. **valide le juge** contre les annotations humaines ;
-2. **évalue la configuration candidate** sur le val set ;
-3. **la compare à la version en production** dans les mêmes conditions (même dataset, même juge, même modèle, même mode de serving). Les résultats existants de la version en production sont réutilisés s'ils ont été obtenus dans ces conditions ; sinon, elle est réévaluée. Si seule la version du dataset change, la version en production est réévaluée et devient la nouvelle référence, sans comparaison ;
-4. **stocke les résultats** de chaque évaluation, avec la configuration et les versions utilisées.
+1. **valide le juge** contre les annotations humaines du val set, uniquement si le juge ou le dataset ont changé ; si le k de Cohen est inférieur à 0,6 sur un critère, le run s'arrête ;
+2. **évalue la configuration** sur le val set ;
+3. **la compare à la version en production** dans les mêmes conditions (même dataset, même juge, même modèle, même mode de serving), seulement si la PR modifie le prompt ou les paramètres de génération. Les résultats existants de la version en production sont réutilisés s'ils ont été obtenus dans ces conditions. Si la PR modifie le juge, le dataset ou le code d'évaluation, la version en production est réévaluée et devient la nouvelle référence, sans comparaison ;
+4. **stocke les résultats** de chaque évaluation lancée sur une PR, avec la configuration et les versions utilisées. Un run lancé à la main, sans PR, sert au débogage et n'est pas stocké.
 
-Les étapes du pipeline sont déclarées dans `dvc.yaml`. DVC ne relance que celles dont les entrées (scripts, dataset, sections de `params.yaml`) ont changé et restaure les autres depuis son cache : c'est ce qui permet de réutiliser les résultats de la version en production. Par exemple, un changement du juge ne relance que le jugement, et les réponses déjà générées sont réutilisées.
+Les étapes du pipeline sont déclarées dans `dvc.yaml`. DVC ne relance que celles dont les entrées (scripts, dataset, sections de `params.yaml`) ont changé et restaure les autres depuis son cache : c'est ce qui permet de réutiliser les résultats de la version en production. Par exemple, un changement du juge ne relance que la validation du juge et le jugement, et les réponses déjà générées sont réutilisées. La comparaison porte sur deux révisions, ce qu'un pipeline DVC n'exprime pas : c'est une étape de la CI après le pipeline, qui récupère les verdicts de la version en production sur `main`.
 
 ### Automatisation
 
 Le serveur n'est pas accessible depuis un service de CI externe. Un **runner CI auto-hébergé**, installé sur le serveur comme service système, contacte lui-même la forge Git pour récupérer ses tâches. Il lance le pipeline à la demande, et automatiquement quand une nouvelle configuration est proposée pour `main`, puis publie le rapport là où la modification est relue. Le runner ne contient aucune logique d'évaluation, et le service LLM fonctionne sans lui.
 
-Chaque modification de la configuration passe par une pull request. Le runner y évalue la modification, publie le rapport en commentaire, puis commit `dvc.lock` et le résumé des résultats (`results/pr<N>_<version>/`) sur la branche de la PR. Une PR ne change qu'un élément à la fois (génération, juge, dataset ou code d'évaluation), pour que l'effet mesuré lui soit attribuable.
+Chaque modification de la configuration passe par une pull request. Le runner y évalue la modification, publie le rapport en commentaire, puis commit `dvc.lock` et le résumé des résultats (`results/pr<N>_<version>/`) sur la branche de la PR. Une PR ne change qu'un élément à la fois (génération, juge, dataset ou code d'évaluation), pour que l'effet mesuré lui soit attribuable ; la CI refuse une PR qui en change plusieurs.
 
-La mise en production d'une nouvelle configuration reste une décision manuelle, prise seulement si elle est meilleure avec un écart significatif : c'est le merge de la PR. Le commit sur `main` contient alors à la fois la configuration et les résultats qui la justifient, et devient la nouvelle référence. Si la PR est fermée sans merge, ses résultats restent accessibles depuis la PR et dans le remote DVC.
+La mise en production d'une nouvelle configuration reste une décision manuelle, prise seulement si elle est meilleure avec un écart significatif : c'est le merge de la PR (squash merge). Le commit sur `main` contient alors à la fois la configuration et les résultats qui la justifient, et devient la nouvelle référence ; un workflow le marque d'un tag `prod/<version>`. Si la PR est fermée sans merge, ses résultats restent accessibles depuis la PR et dans le remote DVC.
 
 Le détail (déclencheurs, choix des étapes à relancer, structure des résultats, lien avec les commits) est décrit dans `docs/ci-cd.md`.
 
