@@ -11,7 +11,7 @@ This repository adds an MLOps layer to the local LLM we are setting up for Hugo 
 5. **Judge validation**: the developers tune the judge prompt on the annotated cases of the train set, then its agreement with the human labels is measured on the validation set.
 6. **Improvement**: based on the errors in the train set, a new configuration (vN+1: system prompt and other parameters written in `params.yaml`) is written by hand or generated with DSPy.
 7. **Evaluation (main use of the LLM judge)**: vN and vN+1 answer the validation set, and the judge validated in step 5 grades the answers of both versions.
-8. **Decision**: vN+1 goes to production, through a manual step, only if it performs better with a significant difference. The loop then starts again from production.
+8. **Decision**: vN+1 goes to production, through a manual step (merging the PR), only if it performs better with a significant difference. The loop then starts again from production.
 
 ## Infrastructure
 
@@ -35,11 +35,14 @@ mlops-llm/
 │       ├── runner/
 │       └── ...
 ├── params.yaml                 # configuration in production
+├── dvc.yaml                    # stages of the evaluation pipeline (DVC)
 ├── eval/                       # evaluation pipeline, run manually or by the CI runner
 ├── .github/workflows/          # CI: evaluation and report
 ├── docs/                       # project documentation
+│ ├── ci-cd.md                  # CI/CD design: evaluation runs, results storage
 │ └── assets/                   # diagrams and images
 ├── datasets/                   # frozen dataset versions exported from Langfuse
+├── results/                    # summary of each evaluation, one folder per PR
 └── report/                     # Typst report
 ```
 
@@ -47,8 +50,9 @@ mlops-llm/
 - **`infra/service-local/`**: local development configuration using Ollama instead of vLLM (no NVIDIA GPU required). See [Local Development](#local-development) below.
 - **`infra/mlops/`**: everything the project adds to the service and `runner/` contains the setup of the self-hosted CI runner.
 - **`params.yaml`**: the configuration in production (model, system prompt, generation parameters, judge, dataset version). Every improvement proposal is a change to this file, evaluated before it can go to production.
-- **`eval/`**: the pipeline that compares the production version with the candidate version and validates the judge against human annotations. It can be run manually or by the CI runner.
-- **`.github/workflows/`**: CI workflows that run the evaluation pipeline on the server when requested and publish its report. Putting a configuration in production remains a manual step.
+- **`eval/`**: the pipeline that compares the production version with the candidate version and validates the judge against human annotations. It can be run manually or by the CI runner. Its stages are declared in `dvc.yaml`, so DVC only reruns the stages whose inputs changed.
+- **`.github/workflows/`**: CI workflows that run the evaluation pipeline on the server for each PR changing the configuration, and publish its report in the PR. Putting a configuration in production remains a manual step: merging the PR. See [`docs/ci-cd.md`](docs/ci-cd.md).
+- **`results/`**: summary of each evaluation (metrics, report, versions used), committed by the CI runner to the PR branch, in `results/pr<N>_<version>/`. It reaches `main` with the configuration when the PR is merged. The per-case answers and verdicts are stored in the DVC remote.
 - **`docs/`**: project documentation (topic, design, setup and usage), with diagrams and images in `docs/assets/`.
 - **`report/`**: the course report, written in Typst.
 

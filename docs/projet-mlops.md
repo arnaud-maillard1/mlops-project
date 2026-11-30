@@ -45,7 +45,8 @@ Les notes des utilisateurs (pouce levé ou baissé) sont hors périmètre : la q
 
 | Outil | Rôle |
 |---|---|
-| Git | Versioning du code, de la configuration (`params.yaml`, prompts compris) et des datasets |
+| Git | Versioning du code, de la configuration (`params.yaml`, prompts compris), des datasets et des résumés des résultats |
+| DVC | Pipeline d'évaluation : ne relance que les étapes dont les entrées ont changé, stocke les sorties par cas hors de Git, compare paramètres et métriques entre versions |
 | Runner CI auto-hébergé | Lancement automatique du pipeline sur le serveur |
 | Docker | Serving et stack reproductibles |
 | vLLM | Serving du modèle sur les deux GPU |
@@ -91,16 +92,16 @@ Les seuils sont des valeurs de départ, à ajuster une fois la baseline mesurée
 
 ### Ce qui est versionné
 
-Tout est versionné dans Git, sauf les résultats, dont le stockage reste à définir :
+Tout est versionné dans Git ; les sorties par cas du pipeline sont gérées par DVC et référencées dans Git par `dvc.lock` :
 
 | Élément | Où |
 |---|---|
-| Code du pipeline et de la CI | `eval/`, `.github/workflows/` |
+| Code du pipeline et de la CI | `eval/`, `dvc.yaml`, `.github/workflows/` |
 | Configuration : modèle et sa révision, prompt système, paramètres de génération, juge (prompt et paramètres), version du dataset | `params.yaml` |
 | Serving | `infra/service/`, copie du dépôt de l'équipe, et `UPSTREAM_COMMIT`, qui indique la version copiée |
 | Stack MLOps : override Docker, configuration LiteLLM avec le callback Langfuse, Langfuse, installation du runner | `infra/mlops/` |
-| Dataset (questions, points clés, annotations) | `datasets/`, exports figés depuis Langfuse. Les documents confidentiels sont retirés avant l'export |
-| Résultats d'évaluation, avec la configuration et les versions utilisées | Lieu de stockage à définir ; les scores du juge sont aussi conservés dans Langfuse |
+| Dataset (questions, points clés, annotations) | `datasets/<version>/` (train, val et provenance), exports figés depuis Langfuse par un script qui met aussi à jour la version et le hash dans `params.yaml`. Les documents confidentiels sont retirés avant l'export |
+| Résultats d'évaluation, avec la configuration et les versions utilisées | Résumé de chaque évaluation (métriques, rapport, versions utilisées) dans `results/pr<N>_<version>/` ; réponses et verdicts par cas dans le remote DVC, référencés par `dvc.lock` ; les scores du juge sont aussi conservés dans Langfuse |
 
 Exemple de `params.yaml` (valeurs illustratives) :
 
@@ -122,9 +123,12 @@ judge:
   temperature: 0
 dataset:
   version: v2
+  sha256: <hash de datasets/v2/val.jsonl>
 ```
 
 Le prompt système est le principal levier d'amélioration ; la température et le mode de raisonnement sont secondaires, et la longueur maximale n'est qu'une limite de sécurité. Changer le modèle servi demande de redémarrer le service : c'est une opération manuelle.
+
+Le pipeline ne lit jamais les annotations directement dans Langfuse, où elles continuent d'évoluer. Un script d'export les fige dans `datasets/<version>/` et écrit la version et le hash du val set dans `params.yaml`. La CI vérifie ce hash et refuse toute modification d'une version déjà figée. La répartition entre train et val est déterminée par l'identifiant de chaque cas, et non tirée au hasard à chaque export : un cas garde ainsi sa place d'une version à l'autre, et le juge n'est jamais validé sur un cas sur lequel il a été ajusté. Le détail est décrit dans `docs/ci-cd.md`.
 
 ### Pipeline d'évaluation
 
@@ -135,11 +139,17 @@ Le pipeline (`eval/`) lit `params.yaml` et :
 3. **la compare à la version en production** dans les mêmes conditions (même dataset, même juge, même modèle, même mode de serving). Les résultats existants de la version en production sont réutilisés s'ils ont été obtenus dans ces conditions ; sinon, elle est réévaluée. Si seule la version du dataset change, la version en production est réévaluée et devient la nouvelle référence, sans comparaison ;
 4. **stocke les résultats** de chaque évaluation, avec la configuration et les versions utilisées.
 
+Les étapes du pipeline sont déclarées dans `dvc.yaml`. DVC ne relance que celles dont les entrées (scripts, dataset, sections de `params.yaml`) ont changé et restaure les autres depuis son cache : c'est ce qui permet de réutiliser les résultats de la version en production. Par exemple, un changement du juge ne relance que le jugement, et les réponses déjà générées sont réutilisées.
+
 ### Automatisation
 
 Le serveur n'est pas accessible depuis un service de CI externe. Un **runner CI auto-hébergé**, installé sur le serveur comme service système, contacte lui-même la forge Git pour récupérer ses tâches. Il lance le pipeline à la demande, et automatiquement quand une nouvelle configuration est proposée pour `main`, puis publie le rapport là où la modification est relue. Le runner ne contient aucune logique d'évaluation, et le service LLM fonctionne sans lui.
 
-La mise en production d'une nouvelle configuration reste une décision manuelle, prise seulement si elle est meilleure avec un écart significatif.
+Chaque modification de la configuration passe par une pull request. Le runner y évalue la modification, publie le rapport en commentaire, puis commit `dvc.lock` et le résumé des résultats (`results/pr<N>_<version>/`) sur la branche de la PR. Une PR ne change qu'un élément à la fois (génération, juge, dataset ou code d'évaluation), pour que l'effet mesuré lui soit attribuable.
+
+La mise en production d'une nouvelle configuration reste une décision manuelle, prise seulement si elle est meilleure avec un écart significatif : c'est le merge de la PR. Le commit sur `main` contient alors à la fois la configuration et les résultats qui la justifient, et devient la nouvelle référence. Si la PR est fermée sans merge, ses résultats restent accessibles depuis la PR et dans le remote DVC.
+
+Le détail (déclencheurs, choix des étapes à relancer, structure des résultats, lien avec les commits) est décrit dans `docs/ci-cd.md`.
 
 ## 8. Livrables (kickoff)
 
@@ -152,4 +162,4 @@ La mise en production d'une nouvelle configuration reste une décision manuelle,
 
 ## 9. À décider
 
-Domaine des articles, lieu de stockage des résultats, accès des deux membres extérieurs à l'équipe au serveur et à Langfuse.
+Domaine des articles, accès des deux membres extérieurs à l'équipe au serveur et à Langfuse (et donc au remote DVC), façon d'appliquer `params.yaml` au service en production.
