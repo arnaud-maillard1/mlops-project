@@ -5,9 +5,11 @@
 
 version: summary-v1 # name of this configuration, reported in the results
 
+# Not applied to the service: describes the model vLLM must serve.
+# CI checks the name against vLLM before an evaluation (see docs/ci-cd.md).
 model:
-  name: Qwen/Qwen3.8-Flash-Next # model served by vLLM
-  revision: <hugging-face-commit-hash>
+  name: Qwen/Qwen3.8-Flash-Next
+  revision: <hugging-face-commit-hash> # for reference only: vLLM does not expose it
   serving_mode: standard # evaluations must run in the same serving mode
 
 generation:
@@ -29,6 +31,7 @@ judge:
   # word count computed by the pipeline ({{word_count}}), since LLMs count words badly.
   version: judge-v1 # a new judge version requires a new validation
   temperature: 0
+  reasoning: off
   max_tokens: 2000
   prompt: |
     You are evaluating the summary of a technical document.

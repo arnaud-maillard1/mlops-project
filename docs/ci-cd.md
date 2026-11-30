@@ -185,7 +185,7 @@ The results of a run are committed next to the configuration they evaluate. With
 ## Rules and pitfalls
 
 - **Stale baseline.** If another PR was merged in the meantime, the comparison was made against a version no longer in production. CI checks that `baseline.verdicts_md5` in the manifest matches `main`'s `dvc.lock`, and reruns otherwise. When both PRs modified `dvc.lock`, the second one conflicts: it is rebased onto `main`, keeping `main`'s `dvc.lock`, and CI reruns.
-- **Served model.** Before running, CI checks that the model and revision served by vLLM (`/v1/models`) match `params.yaml`; otherwise the "same conditions" guarantee does not hold.
+- **Served model.** `model.*` in `params.yaml` is not applied to the service: it describes the model vLLM must serve. Before running, CI checks that the model served by vLLM (`root` in `/v1/models`, reachable from the server only) matches `model.name`; otherwise the "same conditions" guarantee does not hold. vLLM does not expose the revision, so `model.revision` is not checked. The serving mode needs no separate check, since the two modes serve different models.
 - **Reproducibility.** With a temperature above 0, answers vary between runs. A fixed `seed` is passed to vLLM and recorded in the manifest. A DVC cache hit returns the stored answers, which is the expected reuse; measuring the variance requires `dvc repro --force`.
 - **Evaluation traffic in Langfuse.** Evaluation requests go through LiteLLM like user requests, so they are traced. They are tagged (`metadata.env = eval`) and excluded from the sampling for annotation, otherwise they could end up in the dataset.
 - **Shared GPUs.** An evaluation slows down production requests. Latency measured during an evaluation is not production latency.

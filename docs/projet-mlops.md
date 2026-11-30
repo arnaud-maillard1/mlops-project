@@ -134,7 +134,7 @@ dataset:
   sha256: <hash de datasets/v2/val.jsonl>
 ```
 
-Le prompt système est le principal levier d'amélioration ; la température et le mode de raisonnement sont secondaires, et la longueur maximale n'est qu'une limite de sécurité. Changer le modèle servi demande de redémarrer le service : c'est une opération manuelle, et la CI refuse une PR qui modifie le modèle ou le mode de serving.
+Le prompt système est le principal levier d'amélioration ; la température et le mode de raisonnement sont secondaires, et la longueur maximale n'est qu'une limite de sécurité. Changer le modèle servi demande de redémarrer le service : c'est une opération manuelle, et la CI refuse une PR qui modifie le modèle ou le mode de serving. Le bloc `model` de `params.yaml` ne règle donc pas le service, il décrit le modèle attendu : avant chaque évaluation, la CI vérifie que le modèle servi est bien celui-là.
 
 Le pipeline ne lit jamais les annotations directement dans Langfuse, où elles continuent d'évoluer. Un script d'export les fige dans `datasets/<version>/`, avec le hash du val set dans `meta.json`. Utiliser une nouvelle version est une décision de l'équipe, distincte de l'export : elle indique cette version et son hash dans `params.yaml`. La CI vérifie ce hash et refuse toute modification d'une version déjà figée. La répartition entre train et val est déterminée par l'identifiant de chaque document (une empreinte de son texte, calculée par le script d'export), et non tirée au hasard à chaque export : toutes les réponses sur un même article restent du même côté d'une version à l'autre, et le juge n'est jamais validé sur un article sur lequel il a été ajusté. Le détail est décrit dans `docs/ci-cd.md`.
 
@@ -148,6 +148,8 @@ Le pipeline (`eval/`) lit `params.yaml` et :
 4. **stocke les résultats** de chaque évaluation lancée sur une PR, avec la configuration et les versions utilisées. Un run lancé à la main, sans PR, sert au débogage et n'est pas stocké.
 
 Les étapes du pipeline sont déclarées dans `dvc.yaml`. DVC ne relance que celles dont les entrées (scripts, dataset, sections de `params.yaml`) ont changé et restaure les autres depuis son cache : c'est ce qui permet de réutiliser les résultats de la version en production. Par exemple, un changement du juge ne relance que la validation du juge et le jugement, et les réponses déjà générées sont réutilisées. La comparaison porte sur deux révisions, ce qu'un pipeline DVC n'exprime pas : c'est une étape de la CI après le pipeline, qui récupère les verdicts de la version en production sur `main`.
+
+DVC sert à exécuter le pipeline et à mettre ses sorties en cache (réponses et verdicts, stockés dans le remote DVC). Les datasets, petits et publics, restent dans Git, où leurs modifications sont relues dans la PR.
 
 ### Automatisation
 
