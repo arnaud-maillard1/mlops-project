@@ -1,0 +1,18 @@
+# Local config: LiteLLM connects to Ollama on the host machine.
+# The alias "main" works the same as in production.
+# Langfuse v4 tracing via OpenTelemetry.
+
+model_list:
+  - model_name: main
+    litellm_params:
+      model: ollama/qwen2.5:7b
+      api_base: http://host.docker.internal:11434
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
+  database_url: os.environ/DATABASE_URL
+
+litellm_settings:
+  # Langfuse OTEL callback for v4 tracing
+  # Captures model, tokens, cost, latency automatically
+  callbacks: ["langfuse_otel"]

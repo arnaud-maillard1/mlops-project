@@ -1,0 +1,36 @@
+# Local development override for infra/service (CUDA/vLLM)
+# Requires NVIDIA GPU with Docker GPU support.
+#
+# Usage: docker compose -f ../service/compose.yaml -f compose.cuda.yaml up -d
+
+name: meduse-llm-local
+
+services:
+  # Disable Caddy (no HTTPS needed locally)
+  caddy:
+    profiles: ["disabled"]
+
+  # LiteLLM with Langfuse tracing via OTEL
+  litellm:
+    env_file:
+      - secrets/litellm.env
+    volumes:
+      - ${PWD}/litellm/config.yaml:/app/config.yaml:ro
+    ports:
+      - "4000:4000"
+    environment:
+      # Langfuse v4 OTEL endpoint (self-hosted)
+      LANGFUSE_HOST: http://host.docker.internal:3001
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://host.docker.internal:3001/api/public/otel
+
+  # PostgreSQL with local secrets
+  postgres:
+    env_file:
+      - secrets/postgres.env
+
+  # Open WebUI exposed directly on localhost
+  open-webui:
+    env_file:
+      - secrets/open-webui.env
+    ports:
+      - "3000:8080"

@@ -1,0 +1,18 @@
+# Local config: LiteLLM connects to vLLM with CUDA.
+# Requires NVIDIA GPU with Docker GPU support.
+# Langfuse v4 tracing via OpenTelemetry.
+
+model_list:
+  - model_name: main
+    litellm_params:
+      model: hosted_vllm/main
+      api_base: http://vllm:8000/v1
+      api_key: "none"
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
+  database_url: os.environ/DATABASE_URL
+
+litellm_settings:
+  # Langfuse OTEL callback for v4 tracing
+  callbacks: ["langfuse_otel"]
