@@ -17,6 +17,25 @@ Every change to the configuration goes through a pull request, and the pull requ
 
 Putting a configuration in production is therefore a manual step: merging the PR. A green check only means the evaluation ran; the reviewer reads the difference and its significance before merging.
 
+```mermaid
+flowchart LR
+    PR["PR to main"] --> C
+
+    subgraph gh["GitHub-hosted runner"]
+        C["classify<br/>what changed?"]
+    end
+
+    subgraph meduse["Self-hosted runner on meduse (GPU)"]
+        E1["Check the served model"] --> E2["Run the evaluation pipeline<br/>(PR vs main (vN))"]
+        E2 --> E3["Commit the results<br/>+ PR comment"]
+    end
+
+    C -- "to evaluate" --> E1
+    C -- "nothing to evaluate" --> OK["skipped ✅"]
+    C -- "invalid PR" --> KO["fails ❌"]
+    E3 --> H["Human: merge or close"]
+```
+
 ## Triggers
 
 | Workflow | Runs on | Trigger | Does |
@@ -46,6 +65,19 @@ A PR changes exactly one of `generation`, `judge`, `dataset` or the evaluation c
 If the judge validation fails (Cohen's kappa < 0.6 on a criterion, see `docs/projet-mlops.md` section 6), the run stops and no baseline is produced.
 
 ## DVC pipeline
+
+```mermaid
+flowchart LR
+    DS["Frozen dataset"] -- "documents + requests" --> GEN
+    P["params.yaml"] -- "system prompt, temperature" --> GEN
+    P -- "judge prompt" --> JU
+    GEN["Generate<br/>(evaluated model)"] -- "summaries" --> JU["Judge<br/>(judge model)"]
+    DS -- "documents + expected key points" --> JU
+    JU -- "per-case verdicts<br/>(fidelity, coverage, ...)" --> SC["Score"]
+    SC -- "pass rate" --> CMP["Compare"]
+    MAIN["Verdicts of main (vN)"] -- "vN verdicts" --> CMP
+    CMP -- "difference + p-value" --> R["Results"]
+```
 
 The stages are declared in `dvc.yaml`. Each one lists the scripts, files and sections of `params.yaml` it depends on; DVC hashes them and reruns a stage only if one of them changed. This gives the reuse of vN's results "under identical conditions" required by `eval/README.md`, without custom cache keys:
 
