@@ -33,6 +33,8 @@ judge:
   # max 200 words, language of the request), already announced in the slides and
   # in docs/projet-mlops.md section 3. The prompt then also needs {{request}} and a
   # word count computed by the pipeline ({{word_count}}), since LLMs count words badly.
+  # TODO(team): decide whether the judge uses key points (see eval/TODO.md). If not,
+  # remove the key points section and {{key_points}} from the prompt.
   version: judge-v1 # a new judge version requires a new validation
   temperature: 0
   reasoning: off
@@ -54,18 +56,18 @@ judge:
     1. Fidelity: every fact, number and conclusion in the summary must appear in
        the document, without distortion. For each statement of the summary, quote
        the passage of the document that supports it. If a statement has no
-       supporting passage or contradicts the document, fidelity = 0.
+       supporting passage or contradicts the document, fidelity = false.
 
     2. Coverage: for each expected key point, state whether the summary contains it.
-       If every key point is present, coverage = 1.
+       If every key point is present, coverage = true.
 
     Answer only with this JSON:
-    {"supporting_quotes": [...], "fidelity": 0 or 1,
-     "key_points_found": [true or false, ...], "coverage": 0 or 1, "reason": "..."}
+    {"supporting_quotes": [...], "fidelity": true or false,
+     "key_points_found": [true or false, ...], "coverage": true or false, "reason": "..."}
 
 # Set by hand when the team decides to use a dataset version; sha256 is copied from
 # datasets/<version>/meta.json (see docs/ci-cd.md, section Dataset).
 # A change of dataset gives a new baseline, without comparison.
 dataset:
-  version: v2 # folder datasets/v2/ (train.jsonl, val.jsonl, meta.json), frozen once merged
+  version: fake # folder datasets/v2/ (train.jsonl, val.jsonl, meta.json), frozen once merged
   sha256: <hash-of-datasets/v2/val.jsonl> # checked by the CI against the file
