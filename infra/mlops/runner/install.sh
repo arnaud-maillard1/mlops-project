@@ -30,8 +30,9 @@ if [[ ! -x $RUNNER_DIR/config.sh ]]; then
     trap 'rm -rf "$tmp"' EXIT
     curl -fsSL -o "$tmp/$archive" "https://github.com/actions/runner/releases/download/v$RUNNER_VERSION/$archive"
     echo "$RUNNER_SHA256  $tmp/$archive" | sha256sum --check --quiet
-    install -d -o "$RUNNER_USER" -g "$RUNNER_USER" "$RUNNER_DIR"
-    sudo -u "$RUNNER_USER" tar -xzf "$tmp/$archive" -C "$RUNNER_DIR"
+    install -d "$RUNNER_DIR"
+    tar -xzf "$tmp/$archive" -C "$RUNNER_DIR" # as root: $tmp is only readable by root
+    chown -R "$RUNNER_USER:$RUNNER_USER" "$RUNNER_DIR"
 fi
 
 # 3. Registration with the repository (as the user: config.sh refuses root).
@@ -56,7 +57,6 @@ if command -v semanage &>/dev/null; then
         semanage fcontext --add --type bin_t "$RUNNER_DIR/runsvc\\.sh"
     restorecon -v "$RUNNER_DIR/runsvc.sh"
 fi
-./svc.sh start
-./svc.sh status || true
+./svc.sh start # also shows the status
 
 echo "Runner '$RUNNER_NAME' installed. Check it with the 'Runner check' workflow (see README.md)."
