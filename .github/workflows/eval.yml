@@ -1,0 +1,159 @@
+name: Eval
+
+# Evaluates the configuration proposed by a PR on meduse and reports the result in the PR (docs/ci-cd.md).
+# Runs on every PR, so that its checks can be required on main: `classify` decides whether there is
+# something to evaluate, `evaluate` only runs if so (a skipped job counts as passed).
+# The pipeline itself is not implemented yet: `evaluate` writes placeholder results.
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch: # debugging only: nothing is stored or posted
+
+# One run per PR: a new push cancels the run in progress for that PR. Runs of different PRs
+# wait for the single runner on meduse, which runs one job at a time.
+concurrency:
+  group: eval-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  classify:
+    # GitHub-hosted: does not wait behind an evaluation running on meduse.
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # The runner on meduse must not run code from a fork.
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    outputs:
+      kind: ${{ steps.classify.outputs.kind }}
+      run: ${{ steps.classify.outputs.run }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0 # the merge base with main is needed
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v7
+
+      - name: Classify the change
+        id: classify
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || 'origin/main' }}
+        run: uv run --locked python -m eval.ci.classify --base "$BASE"
+
+  evaluate:
+    needs: classify
+    if: needs.classify.outputs.run == 'true'
+    runs-on: [self-hosted, meduse]
+    timeout-minutes: 360
+    permissions:
+      contents: write # commit the results to the PR branch
+      pull-requests: write # comment on the PR
+      statuses: write # commit status on the bot commit
+    env:
+      KIND: ${{ needs.classify.outputs.kind }}
+      PR: ${{ github.event.pull_request.number }}
+      BASE: ${{ github.event.pull_request.base.sha }}
+      HEAD_REF: ${{ github.head_ref }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0 # params.yaml of main is read for the baseline
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v7
+
+      - name: Install dependencies
+        run: uv sync --locked
+
+      - name: Check the served model
+        id: model
+        run: uv run python -m eval.ci.check_model
+
+      - name: Run the pipeline
+        # TODO: dvc repro, then eval/pipeline/compare.py for a comparison (docs/ci-cd.md).
+        # Steps calling LiteLLM need, on that step only (it replaces the trust store):
+        #   MEDUSE_API_KEY: ${{ secrets.MEDUSE_API_KEY }}
+        #   LLM_BASE_URL: https://meduse.einet.ad.eivd.ch:8443/v1
+        #   SSL_CERT_FILE: ${{ github.workspace }}/infra/service/client/meduse-root.crt
+        run: echo "::warning::The evaluation pipeline is not implemented yet, the results are a placeholder."
+
+      - name: Write the results
+        id: results
+        env:
+          SERVED_MODEL: ${{ steps.model.outputs.served_model }}
+        run: |
+          version=$(uv run python -c "from eval.pipeline.params import load_params; print(load_params()['version'])")
+          if [ -n "$PR" ]; then
+            out="results/pr${PR}_${version}"
+            uv run python -m eval.ci.results --out "$out" --kind "$KIND" --base "$BASE" \
+              --served-model "$SERVED_MODEL" --run-url "$RUN_URL" --pr "$PR"
+          else
+            out="$RUNNER_TEMP/results" # manual run: not stored
+            uv run python -m eval.ci.results --out "$out" --kind "$KIND" --base origin/main \
+              --served-model "$SERVED_MODEL" --run-url "$RUN_URL"
+          fi
+          echo "out=$out" >> "$GITHUB_OUTPUT"
+          cat "$out/report.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Commit the results to the PR branch
+        id: commit
+        if: github.event_name == 'pull_request'
+        env:
+          OUT: ${{ steps.results.outputs.out }}
+        # Pushed with GITHUB_TOKEN, which starts no workflow: no loop, but no checks on the new commit either
+        # (set below as commit statuses). Fails if the branch moved meanwhile: the new push restarts the run.
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$OUT"
+          if git diff --cached --quiet; then
+            echo "Results unchanged, nothing to commit."
+          else
+            git commit -m "eval: results of PR #${PR} (${OUT#results/})"
+            git push origin "HEAD:refs/heads/${HEAD_REF}"
+          fi
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Comment on the PR and set the commit statuses
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v9
+        env:
+          OUT: ${{ steps.results.outputs.out }}
+          SHA: ${{ steps.commit.outputs.sha }}
+        with:
+          script: |
+            const fs = require('fs');
+            const { OUT, SHA, PR, RUN_URL } = process.env;
+            const marker = '<!-- eval-report -->';
+            const body = `${marker}\n${fs.readFileSync(`${OUT}/report.md`, 'utf8')}`;
+            const { owner, repo } = context.repo;
+            const issue_number = Number(PR);
+
+            // One comment per PR, edited on each run.
+            const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number });
+            const previous = comments.find(c => c.user.type === 'Bot' && c.body.startsWith(marker));
+            if (previous) {
+              await github.rest.issues.updateComment({ owner, repo, comment_id: previous.id, body });
+            } else {
+              await github.rest.issues.createComment({ owner, repo, issue_number, body });
+            }
+
+            // The bot commit is the new PR head and has no checks: copy the required ones onto it.
+            const target_url = `${context.serverUrl}/${owner}/${repo}/tree/${SHA}/${OUT}`;
+            const metrics = JSON.parse(fs.readFileSync(`${OUT}/metrics.json`, 'utf8'));
+            const description = metrics.status === 'not_implemented'
+              ? 'placeholder: evaluation pipeline not implemented'
+              : 'evaluation done, see the PR comment';
+            for (const name of ['classify', 'evaluate']) {
+              await github.rest.repos.createCommitStatus({
+                owner, repo, sha: SHA, state: 'success', context: name,
+                description, target_url: name === 'evaluate' ? target_url : RUN_URL,
+              });
+            }
