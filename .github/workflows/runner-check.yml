@@ -1,0 +1,44 @@
+name: Runner check
+
+# Smoke test of the self-hosted runner on meduse (see infra/mlops/runner/README.md):
+# GPUs visible, vLLM reachable, Python environment, LiteLLM reachable through Caddy with the CI key.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: [self-hosted, meduse]
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: GPUs
+        run: nvidia-smi --query-gpu=name,memory.used,memory.total --format=csv
+
+      - name: Model served by vLLM
+        # Reachable from the server only, no key needed. eval.yml compares `root` with model.name.
+        run: curl -fsS --max-time 10 http://127.0.0.1:8000/v1/models | jq -r '.data[] | "\(.id) -> \(.root)"'
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v7
+
+      - name: Install dependencies
+        run: uv sync --locked
+
+      - name: LiteLLM through Caddy
+        env:
+          MEDUSE_API_KEY: ${{ secrets.MEDUSE_API_KEY }}
+          LLM_BASE_URL: https://meduse.einet.ad.eivd.ch:8443/v1
+          # Replaces the trust store, so set on this step only (uv must still reach PyPI).
+          SSL_CERT_FILE: ${{ github.workspace }}/infra/service/client/meduse-root.crt
+        run: |
+          uv run python -c "
+          from eval.pipeline.llm import chat
+          answer = chat([{'role': 'user', 'content': 'Reply with OK.'}], temperature=0, max_tokens=20, reasoning=False)
+          print(repr(answer))
+          assert answer.strip(), 'empty answer'
+          "
