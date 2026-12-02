@@ -8,7 +8,7 @@ version: summary-v1 # name of this configuration, reported in the results
 # Not applied to the service: describes the model vLLM must serve.
 # CI checks the name against vLLM before an evaluation (see docs/ci-cd.md).
 model:
-  name: Qwen/Qwen3.8-Flash-Next
+  name: cyankiwi/Qwen3.8-Flash-Next-AWQ-INT4 # `root` returned by vLLM /v1/models
   revision: <hugging-face-commit-hash> # for reference only: vLLM does not expose it
   serving_mode: standard # evaluations must run in the same serving mode
 
