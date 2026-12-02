@@ -9,19 +9,27 @@ The code is split in two packages:
 
 ## Usage
 
-Dependencies are declared in `pyproject.toml` and installed by [uv](https://docs.astral.sh/uv/). Commands run from the repository root.
+Commands run from the repository root; `uv run` installs the dependencies declared in `pyproject.toml`.
+
+### Dataset
+
+Export the annotated cases from Langfuse into `datasets/<version>/`:
 
 ```bash
 uv run python -m eval.dataset.export --version v3
 ```
 
-The dataset contract is `dataset/schema.py`: a source (`dataset/sources.py`) provides `Case` objects, the export writes them with a `DatasetMeta`, and the pipeline reads the cases with `load_cases`.
-
-To get a fake dataset, `--source fake` exports invented cases (`dataset/fake_traces.json`) into `datasets/fake/`, which Git ignores. To run the pipeline on it locally, set `dataset.version: fake` in `params.yaml`; never commit that change.
+Export a fake dataset of invented cases (`dataset/fake_traces.json`) into `datasets/fake/`, ignored by Git:
 
 ```bash
 uv run python -m eval.dataset.export --version fake --source fake
 ```
+
+### Evaluation pipeline
+
+The pipeline calls the model `main` through LiteLLM, on meduse by default. It needs `MEDUSE_API_KEY` (your personal LiteLLM key, exported in your shell) and the meduse certificate installed (`install-meduse-cert.sh`, see the [service README](../infra/service/README.md#2-installer-le-certificat-une-fois-par-poste)). Set `LLM_BASE_URL` to use another LiteLLM, e.g. `http://localhost:4000/v1`.
+
+To run it on the fake dataset, set `dataset.version: fake` in `params.yaml`; never commit that change.
 
 ## Functional requirements
 
