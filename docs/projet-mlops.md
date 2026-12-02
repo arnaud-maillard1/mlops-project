@@ -35,7 +35,7 @@ Ce projet de MLOps s'appuie donc sur ces piliers du MLOps :
 
 **Tâche : synthèse de documents techniques**
 
-Le dataset est constitué à partir de demandes de synthèse envoyées par l'équipe du projet MLOps via le chat, sur des articles scientifiques en accès libre d'un domaine de l'équipe (analyse de mesures d'indentation ou orthodontie). Ces requêtes suivent le même chemin que celles des utilisateurs : elles sont tracées dans Langfuse, puis sélectionnées et annotées. Les requêtes réelles des autres utilisateurs pourront compléter le dataset par la suite.
+Le dataset est constitué à partir de demandes de synthèse envoyées par l'équipe du projet MLOps via le chat, sur des articles scientifiques en accès libre. Ces requêtes suivent le même chemin que celles des utilisateurs : elles sont tracées dans Langfuse, puis sélectionnées et annotées. Les requêtes réelles des autres utilisateurs pourront compléter le dataset par la suite.
 
 L'évaluation porte sur des critères vérifiables (fidélité au document, présence des points clés, respect du format), pas sur le style, qui relève des préférences de chacun. Par exemple :
 
@@ -172,4 +172,4 @@ Le détail (déclencheurs, choix des étapes à relancer, structure des résulta
 
 ## 9. À décider
 
-Domaine des articles, accès des deux membres extérieurs à l'équipe au serveur et à Langfuse (et donc au remote DVC), façon d'appliquer `params.yaml` au service en production.
+Accès des deux membres extérieurs à l'équipe au serveur et à Langfuse (et donc au remote DVC), façon d'appliquer `params.yaml` au service en production.
