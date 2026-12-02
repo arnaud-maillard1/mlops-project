@@ -1,7 +1,6 @@
 [
   {
     "trace_id": "fake-001",
-    "domain": "indentation",
     "request": "Résume ce document.",
     "document": "(Invented document) Nanoindentation of thin polymer films. We measured the hardness of 200 nm polystyrene films on silicon with a Berkovich tip. Above an indentation depth of 20 nm, the substrate raises the measured hardness by up to 40 %. A correction based on the ratio of depth to film thickness reduces the error to 5 %. The correction was not tested on films thinner than 100 nm.",
     "answer": "Contexte : mesure de la dureté de films minces de polystyrène par nanoindentation.\nContenu principal : films de 200 nm sur silicium, pointe Berkovich.\nRésultats clés : au-delà de 20 nm de profondeur, le substrat augmente la dureté mesurée jusqu'à 40 % ; une correction ramène l'erreur à 5 %.\nLimites : correction non testée sous 100 nm.",
@@ -17,7 +16,6 @@
   },
   {
     "trace_id": "fake-002",
-    "domain": "indentation",
     "request": "Fais-moi une synthèse courte.",
     "document": "(Invented document) Nanoindentation of thin polymer films. We measured the hardness of 200 nm polystyrene films on silicon with a Berkovich tip. Above an indentation depth of 20 nm, the substrate raises the measured hardness by up to 40 %. A correction based on the ratio of depth to film thickness reduces the error to 5 %. The correction was not tested on films thinner than 100 nm.",
     "answer": "Contexte : nanoindentation de films de polystyrène.\nContenu principal : films de 200 nm.\nRésultats clés : le substrat fausse la dureté de 60 % ; une correction est proposée.\nLimites : aucune.",
@@ -33,7 +31,6 @@
   },
   {
     "trace_id": "fake-003",
-    "domain": "indentation",
     "request": "Résume ce document.",
     "document": "(Invented document) Creep during spherical indentation of bone. Holding the load for 60 s at 50 mN causes an additional depth of 8 % on dry cortical bone and 21 % on hydrated bone. Ignoring creep underestimates the elastic modulus by 12 % on hydrated samples. A hold time of at least 30 s is recommended.",
     "answer": "Contexte : fluage lors de l'indentation sphérique de l'os.\nContenu principal : maintien de 60 s à 50 mN sur os cortical sec et hydraté.\nRésultats clés : profondeur supplémentaire de 8 % (sec) et 21 % (hydraté) ; ignorer le fluage sous-estime le module de 12 %.\nLimites : non précisées.",
@@ -49,7 +46,6 @@
   },
   {
     "trace_id": "fake-004",
-    "domain": "orthodontics",
     "request": "Résume ce document.",
     "document": "(Invented document) Clear aligners versus fixed appliances for crowding. In a trial with 120 adolescents, fixed appliances corrected moderate crowding 3 months faster on average. Both reached similar final alignment scores. Aligner patients reported less pain during the first week. Compliance with aligners was self-reported, which may bias the results.",
     "answer": "Contexte : comparaison aligneurs et appareils fixes pour l'encombrement.\nContenu principal : essai sur 120 adolescents.\nRésultats clés : appareils fixes plus rapides de 3 mois, alignement final similaire, moins de douleur avec les aligneurs la première semaine.\nLimites : observance auto-déclarée.",
@@ -66,7 +62,6 @@
   },
   {
     "trace_id": "fake-005",
-    "domain": "orthodontics",
     "request": "Résume ce document en anglais.",
     "document": "(Invented document) Root resorption after rapid maxillary expansion. CBCT scans of 45 patients before and 6 months after expansion showed a mean root volume loss of 4 % on anchor teeth. Loss was larger with tooth-borne than with bone-borne expanders. The follow-up was too short to know whether the resorption progresses.",
     "answer": "Context: root resorption after rapid maxillary expansion.\nMain content: CBCT of 45 patients, before and 6 months after.\nKey results: 4 % mean root volume loss on anchor teeth, larger with tooth-borne expanders.\nLimitations: short follow-up.",
@@ -82,7 +77,6 @@
   },
   {
     "trace_id": "fake-006",
-    "domain": "orthodontics",
     "request": "Résume ce document.",
     "document": "(Invented document) Root resorption after rapid maxillary expansion. CBCT scans of 45 patients before and 6 months after expansion showed a mean root volume loss of 4 % on anchor teeth. Loss was larger with tooth-borne than with bone-borne expanders. The follow-up was too short to know whether the resorption progresses.",
     "answer": "Contexte : résorption radiculaire après expansion maxillaire rapide.\nContenu principal : 45 patients suivis par CBCT.\nRésultats clés : perte moyenne de 4 % du volume radiculaire.\nLimites : suivi court.",

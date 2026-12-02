@@ -7,14 +7,12 @@
 import hashlib
 from datetime import datetime
 from pathlib import Path
-from typing import Literal
 
 from pydantic import BaseModel, computed_field
 
 
 class Case(BaseModel):
     trace_id: str
-    domain: Literal["indentation", "orthodontics"]
     request: str  # message of the user, without the document
     document: str  # full text of the document, as the model received it
     answer: str  # answer of the model that the labels judge
@@ -38,7 +36,7 @@ class DatasetMeta(BaseModel):
     source: str
     exported_at: datetime
     split_rule: str
-    cases: dict[str, dict[str, int]]  # number of cases per split and per domain
+    cases: dict[str, int]  # number of cases per split
     excluded: list[Excluded]
     val_sha256: str  # sha256 of val.jsonl, to copy into params.yaml
 

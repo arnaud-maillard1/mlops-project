@@ -97,7 +97,7 @@ The annotations live in Langfuse, which keeps changing, so the pipeline never re
 3. A PR adds `datasets/v3/`; CI runs the dataset checks (see [CI checks on a dataset PR](#ci-checks-on-a-dataset-pr)).
 4. When the team decides to use it, a PR sets the `dataset` block of `params.yaml` by hand, with the `sha256` taken from `meta.json`. CI validates the judge on the new val set and evaluates vN on it: the results become the new baseline (see [What gets run](#what-gets-run)).
 
-`meta.json` records the provenance: Langfuse dataset name, export date, number of items per domain and per split, split rule, trace ids excluded and why, and the sha256 of `val.jsonl`.
+`meta.json` records the provenance: Langfuse dataset name, export date, number of items per split, split rule, trace ids excluded and why, and the sha256 of `val.jsonl`.
 
 ### Reference in `params.yaml`
 
@@ -127,7 +127,7 @@ A new version only adds items, and all the items about a document always stay on
 | `dataset.sha256` matches `datasets/<version>/val.jsonl` | Copy error in `params.yaml` |
 | Items present in an earlier version keep their split | Train/val leak |
 | No document has items in both train and val | Export bug |
-| At least 60 cases, both domains present | Objective O2 not met |
+| At least 60 cases | Objective O2 not met |
 
 ### Git rather than DVC for the dataset files
 

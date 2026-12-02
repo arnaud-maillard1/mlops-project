@@ -10,7 +10,6 @@ using a version is a separate decision (see docs/ci-cd.md, section Dataset).
 import argparse
 import hashlib
 import sys
-from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -47,7 +46,7 @@ def export(source: Source, version: str, out: Path) -> DatasetMeta:
         source=source.name,
         exported_at=datetime.now(timezone.utc).replace(microsecond=0),
         split_rule=SPLIT_RULE,
-        cases={s: dict(sorted(Counter(c.domain for c in cases).items())) for s, cases in splits.items()},
+        cases={s: len(cases) for s, cases in splits.items()},
         excluded=excluded,
         val_sha256=hashlib.sha256((out / "val.jsonl").read_bytes()).hexdigest(),
     )
