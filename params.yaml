@@ -23,6 +23,10 @@ generation:
     Maximum 200 words.
     Never include information that is not in the document.
     Answer in the language of the user's request.
+  user_template: | # user message; {{request}} and {{document}} come from the dataset case
+    {{request}}
+
+    {{document}}
 
 judge:
   # TODO(team): add the third criterion, format compliance (4 sections in order,
