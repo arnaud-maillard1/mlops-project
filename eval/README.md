@@ -31,6 +31,16 @@ The pipeline calls the model `main` through LiteLLM, on meduse by default. It ne
 
 To run it on the fake dataset, set `dataset.version: fake` in `params.yaml`; never commit that change.
 
+The stages write their outputs in `out/`:
+
+| File | Written by | Content |
+|---|---|---|
+| `answers.jsonl` | `generate` | summary generated for each case of the val set |
+| `verdicts.jsonl` | `judge` | verdict of the judge on each generated summary |
+| `validation_verdicts.jsonl` | `validate_judge` | verdict of the judge on each annotated answer, next to the human labels |
+| `judge_validation.json` | `validate_judge` | per criterion: Cohen's kappa, 95 % CI, confusion matrix |
+| `metrics.json` | `score` | pass rate, overall and per criterion |
+
 ## Functional requirements
 
 - **Evaluation**: the pipeline evaluates the candidate configuration on the validation set with the validated judge.
