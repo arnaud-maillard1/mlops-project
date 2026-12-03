@@ -78,6 +78,8 @@ jobs:
 
       - name: Run the pipeline
         # TODO: dvc repro, then eval/pipeline/compare.py for a comparison (docs/ci-cd.md).
+        # The outputs are committed to Git (no DVC remote): the commit step below must then
+        # also add them, with `git add "$OUT" out/ dvc.lock`.
         # Steps calling LiteLLM need, on that step only (it replaces the trust store):
         #   MEDUSE_API_KEY: ${{ secrets.MEDUSE_API_KEY }}
         #   LLM_BASE_URL: https://meduse.einet.ad.eivd.ch:8443/v1
