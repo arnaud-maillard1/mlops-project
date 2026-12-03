@@ -51,7 +51,7 @@ Les notes des utilisateurs (pouce levé ou baissé) sont hors périmètre : la q
 | Outil | Rôle |
 |---|---|
 | Git | Versioning du code, de la configuration (`params.yaml`, prompts compris), des datasets et des résumés des résultats |
-| DVC | Pipeline d'évaluation : ne relance que les étapes dont les entrées ont changé, stocke les sorties par cas hors de Git, compare paramètres et métriques entre versions |
+| DVC | Pipeline d'évaluation : ne relance que les étapes dont les entrées ont changé, compare paramètres et métriques entre versions |
 | Runner CI auto-hébergé | Lancement automatique du pipeline sur le serveur |
 | Docker | Serving et stack reproductibles |
 | vLLM | Serving du modèle sur les deux GPU |
@@ -99,7 +99,7 @@ Cette section résume le fonctionnement prévu ; il est décrit en détail dans 
 
 ### Ce qui est versionné
 
-Tout est versionné dans Git ; les sorties par cas du pipeline sont gérées par DVC et référencées dans Git par `dvc.lock` :
+Tout est versionné dans Git, y compris les sorties du pipeline, dont les hashes sont dans `dvc.lock` :
 
 | Élément | Où |
 |---|---|
@@ -108,7 +108,7 @@ Tout est versionné dans Git ; les sorties par cas du pipeline sont gérées par
 | Serving | `infra/service/`, copie du dépôt de l'équipe, et `UPSTREAM_COMMIT`, qui indique la version copiée |
 | Stack MLOps : override Docker, configuration LiteLLM avec le callback Langfuse, Langfuse, installation du runner | `infra/mlops/` |
 | Dataset (questions, points clés, annotations) | `datasets/<version>/` (train, val et provenance), exports figés depuis Langfuse par un script, avec le hash du val set dans `meta.json` ; la version utilisée est choisie dans `params.yaml` |
-| Résultats d'évaluation, avec la configuration et les versions utilisées | Résumé de chaque évaluation (métriques, rapport, versions utilisées) dans `results/pr<N>_<version>/` ; réponses et verdicts par cas dans le remote DVC, référencés par `dvc.lock` ; les scores du juge sont aussi conservés dans Langfuse |
+| Résultats d'évaluation, avec la configuration et les versions utilisées | Résumé de chaque évaluation (métriques, rapport, versions utilisées) dans `results/pr<N>_<version>/` ; réponses et verdicts par cas dans `out/`, commités avec `dvc.lock` ; les scores du juge sont aussi conservés dans Langfuse |
 
 Exemple de `params.yaml` (valeurs illustratives) :
 
@@ -147,9 +147,9 @@ Le pipeline (`eval/`) lit `params.yaml` et :
 3. **la compare à la version en production** dans les mêmes conditions (même dataset, même juge, même modèle, même mode de serving), seulement si la PR modifie le prompt ou les paramètres de génération. Les résultats existants de la version en production sont réutilisés s'ils ont été obtenus dans ces conditions. Si la PR modifie le juge, le dataset ou le code d'évaluation, la version en production est réévaluée et devient la nouvelle référence, sans comparaison ;
 4. **stocke les résultats** de chaque évaluation lancée sur une PR, avec la configuration et les versions utilisées. Un run lancé à la main, sans PR, sert au débogage et n'est pas stocké.
 
-Les étapes du pipeline sont déclarées dans `dvc.yaml`. DVC ne relance que celles dont les entrées (scripts, dataset, sections de `params.yaml`) ont changé et restaure les autres depuis son cache : c'est ce qui permet de réutiliser les résultats de la version en production. Par exemple, un changement du juge ne relance que la validation du juge et le jugement, et les réponses déjà générées sont réutilisées. La comparaison porte sur deux révisions, ce qu'un pipeline DVC n'exprime pas : c'est une étape de la CI après le pipeline, qui récupère les verdicts de la version en production sur `main`.
+Les étapes du pipeline sont déclarées dans `dvc.yaml`. DVC ne relance que celles dont les entrées (scripts, dataset, sections de `params.yaml`) ont changé et réutilise les sorties des autres, déjà commitées : c'est ce qui permet de réutiliser les résultats de la version en production. Par exemple, un changement du juge ne relance que la validation du juge et le jugement, et les réponses déjà générées sont réutilisées. La comparaison porte sur deux révisions, ce qu'un pipeline DVC n'exprime pas : c'est une étape de la CI après le pipeline, qui récupère les verdicts de la version en production sur `main`.
 
-DVC sert à exécuter le pipeline et à mettre ses sorties en cache (réponses et verdicts, stockés dans le remote DVC). Les datasets, petits et publics, restent dans Git, où leurs modifications sont relues dans la PR.
+DVC sert seulement à exécuter le pipeline et à ne relancer que les étapes nécessaires. Ses sorties (réponses, verdicts, métriques) sont de petits fichiers texte, d'environ 100 Ko par run : elles sont commitées dans Git (`cache: false`), sans remote DVC. Les datasets, petits et publics, restent aussi dans Git, où leurs modifications sont relues dans la PR.
 
 ### Automatisation
 
@@ -157,7 +157,7 @@ Le serveur n'est pas accessible depuis un service de CI externe. Un **runner CI 
 
 Chaque modification de la configuration passe par une pull request. Le runner y évalue la modification, publie le rapport en commentaire, puis commit `dvc.lock` et le résumé des résultats (`results/pr<N>_<version>/`) sur la branche de la PR. Une PR ne change qu'un élément à la fois (génération, juge, dataset ou code d'évaluation), pour que l'effet mesuré lui soit attribuable ; la CI refuse une PR qui en change plusieurs.
 
-La mise en production d'une nouvelle configuration reste une décision manuelle, prise seulement si elle est meilleure avec un écart significatif : c'est le merge de la PR (squash merge). Le commit sur `main` contient alors à la fois la configuration et les résultats qui la justifient, et devient la nouvelle référence ; un workflow le marque d'un tag `prod/<version>`. Si la PR est fermée sans merge, ses résultats restent accessibles depuis la PR et dans le remote DVC.
+La mise en production d'une nouvelle configuration reste une décision manuelle, prise seulement si elle est meilleure avec un écart significatif : c'est le merge de la PR (squash merge). Le commit sur `main` contient alors à la fois la configuration et les résultats qui la justifient, et devient la nouvelle référence ; un workflow le marque d'un tag `prod/<version>`. Si la PR est fermée sans merge, ses résultats restent accessibles depuis la PR.
 
 Le détail (déclencheurs, choix des étapes à relancer, structure des résultats, lien avec les commits) est décrit dans `docs/ci-cd.md`.
 
@@ -172,4 +172,4 @@ Le détail (déclencheurs, choix des étapes à relancer, structure des résulta
 
 ## 9. À décider
 
-Accès des deux membres extérieurs à l'équipe au serveur et à Langfuse (et donc au remote DVC), façon d'appliquer `params.yaml` au service en production.
+Accès des deux membres extérieurs à l'équipe au serveur et à Langfuse, façon d'appliquer `params.yaml` au service en production.

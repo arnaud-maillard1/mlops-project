@@ -1,0 +1,62 @@
+# Evaluation pipeline (eval/README.md). DVC only decides which stages to rerun:
+# the outputs are small text files, committed to Git (cache: false), with no DVC remote.
+# ${dataset.version} is read from params.yaml.
+stages:
+  validate_judge:
+    cmd: python -m eval.pipeline.validate_judge
+    deps:
+      - eval/pipeline/validate_judge.py
+      - eval/pipeline/judge.py
+      - eval/pipeline/llm.py
+      - eval/pipeline/params.py
+      - eval/dataset/schema.py
+      - datasets/${dataset.version}/val.jsonl
+    params:
+      - judge
+    outs:
+      - out/validation_verdicts.jsonl:
+          cache: false
+    metrics:
+      - out/judge_validation.json:
+          cache: false
+
+  generate:
+    cmd: python -m eval.pipeline.generate
+    deps:
+      - eval/pipeline/generate.py
+      - eval/pipeline/llm.py
+      - eval/pipeline/params.py
+      - eval/dataset/schema.py
+      - datasets/${dataset.version}/val.jsonl
+      - infra/service/UPSTREAM_COMMIT
+    params:
+      - model
+      - generation
+    outs:
+      - out/answers.jsonl:
+          cache: false
+
+  judge:
+    cmd: python -m eval.pipeline.judge
+    deps:
+      - eval/pipeline/judge.py
+      - eval/pipeline/llm.py
+      - eval/pipeline/params.py
+      - eval/dataset/schema.py
+      - datasets/${dataset.version}/val.jsonl
+      - out/answers.jsonl
+      - out/judge_validation.json # runs only after a successful judge validation
+    params:
+      - judge
+    outs:
+      - out/verdicts.jsonl:
+          cache: false
+
+  score:
+    cmd: python -m eval.pipeline.score
+    deps:
+      - eval/pipeline/score.py
+      - out/verdicts.jsonl
+    metrics:
+      - out/metrics.json:
+          cache: false

@@ -52,7 +52,7 @@ mlops-llm/
 - **`params.yaml`**: the configuration in production (model, system prompt, generation parameters, judge, dataset version). Every improvement proposal is a change to this file, evaluated before it can go to production.
 - **`eval/`**: `dataset/` exports the annotated cases from Langfuse into frozen dataset versions, and `pipeline/` compares the production version with the candidate version and validates the judge against human annotations. The pipeline can be run manually or by the CI runner. Its stages are declared in `dvc.yaml`, so DVC only reruns the stages whose inputs changed.
 - **`.github/workflows/`**: CI workflows that run the evaluation pipeline on the server for each PR changing the configuration, and publish its report in the PR. Putting a configuration in production remains a manual step: merging the PR. See [`docs/ci-cd.md`](docs/ci-cd.md).
-- **`results/`**: summary of each evaluation (metrics, report, versions used), committed by the CI runner to the PR branch, in `results/pr<N>_<version>/`. It reaches `main` with the configuration when the PR is merged. The per-case answers and verdicts are stored in the DVC remote.
+- **`results/`**: summary of each evaluation (metrics, report, versions used), committed by the CI runner to the PR branch, in `results/pr<N>_<version>/`. It reaches `main` with the configuration when the PR is merged. The per-case answers and verdicts are committed in `out/`, next to `dvc.lock`.
 - **`docs/`**: project documentation (topic, design, setup and usage), with diagrams and images in `docs/assets/`.
 - **`report/`**: the course report, written in Typst.
 

@@ -18,7 +18,7 @@ flowchart LR
     CMP -- "difference + p-value" --> R["Results"]
 ```
 
-The stages, their order and the files they produce are in `docs/ci-cd.md`, section DVC pipeline.
+The stages and their dependencies are declared in `dvc.yaml`.
 
 The code is split in two packages:
 
@@ -47,9 +47,15 @@ uv run python -m eval.dataset.export --version fake --source fake
 
 The pipeline calls the model `main` through LiteLLM, on meduse by default. It needs `MEDUSE_API_KEY` (your personal LiteLLM key, exported in your shell) and the meduse certificate installed (`install-meduse-cert.sh`, see the [service README](../infra/service/README.md#2-installer-le-certificat-une-fois-par-poste)). Set `LLM_BASE_URL` to use another LiteLLM, e.g. `http://localhost:4000/v1`.
 
-To run it on the fake dataset, set `dataset.version: fake` in `params.yaml`; never commit that change.
+Run the pipeline; DVC only reruns the stages whose inputs (scripts, dataset, sections of `params.yaml`) changed:
 
-The stages write their outputs in `out/`:
+```bash
+uv run dvc repro
+```
+
+To run it on the fake dataset, set `dataset.version: fake` in `params.yaml`; never commit that change, nor the outputs and `dvc.lock` it produces.
+
+The stages write their outputs in `out/`, committed to Git with `dvc.lock`:
 
 | File | Written by | Content |
 |---|---|---|
@@ -66,5 +72,5 @@ The stages write their outputs in `out/`:
 - **Comparison**: it compares the candidate with the production configuration (vN) under identical conditions: same dataset version, same judge version and same model revision. If results of vN already exist for these exact conditions, they are reused; otherwise, vN is evaluated again first.
 - **Dataset export**: a script exports the annotated cases from Langfuse into a frozen folder `datasets/<version>/` (train, val and provenance, including the hash of the val set). It does not modify `params.yaml`: the dataset version to use, and its hash, are set there by hand. The split (train or val) is decided per document, from a hash of its text: all the items about the same paper are on the same side, and stay there from one dataset version to the next (see `docs/ci-cd.md`).
 - **Dataset update**: if only the dataset version changes, the pipeline validates the judge on the new annotations and evaluates the production configuration on the new dataset. No comparison is made, but the results become the new baseline.
-- **Storage**: it stores the results of every evaluation run on a pull request, whether the candidate is adopted or not, together with the evaluated configuration and the versions used. A manual run without a pull request is for debugging only and is not stored. The per-case answers and verdicts are DVC outputs pushed to the DVC remote, and a summary (metrics, report, configuration and versions used) is written to `results/pr<N>_<version>/` (see `docs/ci-cd.md`).
+- **Storage**: it stores the results of every evaluation run on a pull request, whether the candidate is adopted or not, together with the evaluated configuration and the versions used. A manual run without a pull request is for debugging only and is not stored. The per-case answers and verdicts are committed to Git in `out/` (small text files, no DVC remote), and a summary (metrics, report, configuration and versions used) is written to `results/pr<N>_<version>/` (see `docs/ci-cd.md`).
 - **Reuse**: the stages are declared in `dvc.yaml`, and DVC only reruns those whose inputs (scripts, dataset, sections of `params.yaml`) changed.

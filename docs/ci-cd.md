@@ -8,12 +8,12 @@ Every change to the configuration goes through a pull request, and the pull requ
 
 1. A PR changes `params.yaml` (or the dataset, or the evaluation code).
 2. CI runs `dvc params diff main` to decide whether a run is needed and which kind (see [What gets run](#what-gets-run)).
-3. `dvc repro` reruns only the stages whose inputs changed. The others are restored from the DVC cache.
+3. `dvc repro` reruns only the stages whose inputs changed. The others keep their outputs, already committed in Git.
 4. For a comparison, the verdicts of the production version (vN) are fetched from `main` with `dvc get . out/verdicts.jsonl --rev main`, and a paired significance test compares them with the candidate's.
-5. The bot commits `dvc.lock` and `results/pr<N>_<version>/` to the PR branch, pushes the DVC outputs to the remote, posts the report as a PR comment and sets a commit status.
+5. The bot commits `out/`, `dvc.lock` and `results/pr<N>_<version>/` to the PR branch, posts the report as a PR comment and sets a commit status.
 6. Decision, made by a human:
-   - **merged** (squash merge): `main` receives the configuration, its `dvc.lock` (the new baseline) and the results summary. `promote.yml` tags the commit `prod/<version>` and applies the configuration.
-   - **closed**: the results stay available on the PR (`refs/pull/<N>/head`, kept by GitHub after the branch is deleted) and in the DVC remote.
+   - **merged** (squash merge): `main` receives the configuration, its outputs and `dvc.lock` (the new baseline) and the results summary. `promote.yml` tags the commit `prod/<version>` and applies the configuration.
+   - **closed**: the results stay available on the PR (`refs/pull/<N>/head`, kept by GitHub after the branch is deleted).
 
 Putting a configuration in production is therefore a manual step: merging the PR. A green check only means the evaluation ran; the reviewer reads the difference and its significance before merging.
 
@@ -76,6 +76,7 @@ flowchart TB
 
     GEN --> ANS["out/answers.jsonl"]
     VJ --> KAP["out/judge_validation.json"]
+    KAP --> JU
     ANS --> JU(["judge<br/>params: judge"])
     JU --> VER["out/verdicts.jsonl"]
     VER --> SC(["score"])
@@ -91,32 +92,10 @@ flowchart TB
 
 The stages are declared in `dvc.yaml`. Each one lists the scripts, files and sections of `params.yaml` it depends on; DVC hashes them and reruns a stage only if one of them changed. This gives the reuse of vN's results "under identical conditions" required by `eval/README.md`, without custom cache keys:
 
-- a judge change reruns only the judging, the answers are reused;
+- a judge change reruns the judge validation and the judging, the answers are reused;
 - renaming `version` reruns nothing, since no stage depends on it.
 
-```yaml
-# dvc.yaml (sketch)
-stages:
-  generate:
-    cmd: python -m eval.pipeline.generate
-    deps: [eval/pipeline/generate.py, eval/dataset/schema.py, datasets/${dataset.version}/val.jsonl, infra/service/UPSTREAM_COMMIT]
-    params: [model, generation]
-    outs: [out/answers.jsonl]
-  judge:
-    cmd: python -m eval.pipeline.judge
-    deps: [eval/pipeline/judge.py, out/answers.jsonl]
-    params: [judge]
-    outs: [out/verdicts.jsonl]
-  validate_judge:
-    cmd: python -m eval.pipeline.validate_judge
-    deps: [eval/pipeline/validate_judge.py, eval/dataset/schema.py, datasets/${dataset.version}/val.jsonl]
-    params: [judge]
-    metrics: [out/judge_validation.json: {cache: false}]
-  score:
-    cmd: python -m eval.pipeline.score
-    deps: [eval/pipeline/score.py, out/verdicts.jsonl]
-    metrics: [out/metrics.json: {cache: false}]
-```
+The stages and their exact dependencies are in `dvc.yaml`, at the root of the repository. `judge` also depends on `out/judge_validation.json`: the judge validation runs first, and when it fails, `dvc repro` stops before the judging.
 
 The paired comparison between vN and vN+1 involves two revisions, which a DVC pipeline does not express. It is a CI step after `dvc repro` (`eval/pipeline/compare.py`), using vN's verdicts fetched with `dvc get --rev main`.
 
@@ -184,10 +163,12 @@ Rejected alternatives:
 
 | What | Where | Why |
 |---|---|---|
-| Per-case answers and verdicts | `out/`, DVC outputs, pushed to the DVC remote; `dvc.lock` in Git points to them | Kept out of GitHub, restored from the cache when unchanged |
+| Per-case answers and verdicts | `out/`, committed in Git (`cache: false`), their hashes in `dvc.lock` | Small, readable in the PR |
 | Metrics (`metrics.json`, `judge_validation.json`) | `out/`, committed in Git (`cache: false`) | Small, shown by `dvc metrics diff` |
 | Summary of each run | `results/pr<N>_<version>/`, committed in Git | Readable history in `main`, one folder per PR |
 | Judge scores per trace | Langfuse (dataset run named `<version>@pr<N>`) | Browsing the cases and comparing runs side by side in the UI |
+
+There is no DVC remote: DVC only decides which stages to rerun. The outputs are small text files (about 100 kB per run), so they are committed to Git like the datasets. Every checkout has the results of its configuration, the reviewer reads the per-case answers and verdicts in the PR, and nothing depends on the server being up or still existing. If the outputs grew large or became confidential, they would become cached outputs pushed to a remote, without changing the pipeline.
 
 Each `results/pr<N>_<version>/` folder contains:
 
@@ -222,13 +203,13 @@ The results of a run are committed next to the configuration they evaluate. With
 | results | commits, PR, workflow run | `manifest.json` |
 | production | commit | tag `prod/<version>` set by `promote.yml` |
 | production trace in Langfuse | results | the trace carries `version`, the tag `prod/<version>` leads to the commit and its `results/` folder |
-| rejected PR | results | `refs/pull/<N>/head`, kept by GitHub after the branch is deleted; outputs in the DVC remote (no `dvc gc` on it) |
+| rejected PR | results | `refs/pull/<N>/head`, kept by GitHub after the branch is deleted, outputs included |
 
 ## Rules and pitfalls
 
-- **Stale baseline.** If another PR was merged in the meantime, the comparison was made against a version no longer in production. CI checks that `baseline.verdicts_md5` in the manifest matches `main`'s `dvc.lock`, and reruns otherwise. When both PRs modified `dvc.lock`, the second one conflicts: it is rebased onto `main`, keeping `main`'s `dvc.lock`, and CI reruns.
+- **Stale baseline.** If another PR was merged in the meantime, the comparison was made against a version no longer in production. CI checks that `baseline.verdicts_md5` in the manifest matches `main`'s `dvc.lock`, and reruns otherwise. When both PRs modified `dvc.lock` and `out/`, the second one conflicts: it is rebased onto `main`, keeping `main`'s `dvc.lock` and `out/`, and CI reruns.
 - **Served model.** `model.*` in `params.yaml` is not applied to the service: it describes the model vLLM must serve. Before running, CI checks that the model served by vLLM (`root` in `/v1/models`, reachable from the server only) matches `model.name`; otherwise the "same conditions" guarantee does not hold. vLLM does not expose the revision, so `model.revision` is not checked. The serving mode needs no separate check, since the two modes serve different models.
-- **Reproducibility.** With a temperature above 0, answers vary between runs. A fixed `seed` is passed to vLLM and recorded in the manifest. A DVC cache hit returns the stored answers, which is the expected reuse; measuring the variance requires `dvc repro --force`.
+- **Reproducibility.** With a temperature above 0, answers vary between runs. A fixed `seed` is passed to vLLM and recorded in the manifest. When nothing changed, DVC keeps the committed answers, which is the expected reuse; measuring the variance requires `dvc repro --force`.
 - **Evaluation traffic in Langfuse.** Evaluation requests go through LiteLLM like user requests, so they are traced. They are tagged (`metadata.env = eval`) and excluded from the sampling for annotation, otherwise they could end up in the dataset.
 - **Shared GPUs.** An evaluation slows down production requests. Latency measured during an evaluation is not production latency.
 - **Manual runs.** A run started by hand (`workflow_dispatch`, or on the server) without a PR is for debugging only and is not stored in `results/`.
@@ -236,6 +217,5 @@ The results of a run are committed next to the configuration they evaluate. With
 ## Open decisions
 
 - **Applying the configuration in production.** Nothing applies `params.yaml` to the service yet: the LiteLLM configuration has no system prompt. `promote.yml` has to write it somewhere (Open WebUI model preset, LiteLLM hook, ...).
-- **DVC remote.** A directory on the GPU server, reached over SSH. Members without access to the server cannot `dvc pull` the per-case outputs, but still see the metrics and summaries in Git.
 - **Model change procedure.** Restart the service with the new model, run the evaluation manually on the PR to produce the new baseline, then merge.
 - **Repository settings.** Enable squash merge, require the `eval` check on `main`, give the workflow `contents: write` and `statuses: write`.
