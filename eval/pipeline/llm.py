@@ -19,15 +19,24 @@ def _client() -> OpenAI:
     return OpenAI(base_url=base_url, api_key=os.environ["MEDUSE_API_KEY"])
 
 
-def chat(messages: list[dict], temperature: float, max_tokens: int, reasoning: bool) -> str:
-    """Send the messages and return the text of the answer (without the reasoning)."""
+def chat(
+    messages: list[dict], temperature: float | None, max_tokens: int | None, reasoning: bool, eval_traffic: bool = True
+) -> str:
+    """Send the messages and return the text of the answer (without the reasoning).
+
+    temperature or max_tokens None: not set, the served model uses its default.
+
+    eval_traffic tags the Langfuse trace `eval`, to exclude it from the annotation (docs/ci-cd.md).
+    Requests that simulate users, to build the dataset, must not be tagged.
+    """
+    extra_body = {"chat_template_kwargs": {"enable_thinking": reasoning}}
+    if eval_traffic:
+        extra_body["metadata"] = {"tags": ["eval"]}
     response = _client().chat.completions.create(
         model=MODEL,
         messages=messages,
         temperature=temperature,
         max_tokens=max_tokens,
-        # TODO: tag the request as evaluation traffic (metadata.env = eval, see docs/ci-cd.md)
-        # once Langfuse runs and we can check how the tag reaches the trace.
-        extra_body={"chat_template_kwargs": {"enable_thinking": reasoning}},
+        extra_body=extra_body,
     )
     return response.choices[0].message.content or ""

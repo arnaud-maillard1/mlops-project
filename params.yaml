@@ -12,18 +12,15 @@ model:
   revision: <hugging-face-commit-hash> # for reference only: vLLM does not expose it
   serving_mode: standard # evaluations must run in the same serving mode
 
+# v1 reproduces what Open WebUI sends by default (checked on a Langfuse trace): no system
+# prompt, no temperature, no max_tokens, reasoning left to the model. Not reproduced: the
+# tools Open WebUI also sends (eval/TODO.md). null = not set, vLLM uses the model default.
 generation:
-  temperature: 0.2
-  reasoning: off
-  max_tokens: 1000 # safety limit only; the summary length is set by the prompt
-  system_prompt: |
-    You summarize technical documents.
-    Use exactly this structure:
-    Context / Main content / Key results or requirements / Limitations or open questions.
-    Maximum 200 words.
-    Never include information that is not in the document.
-    Answer in the language of the user's request.
-  user_template: | # user message; {{request}} and {{document}} come from the dataset case
+  temperature: null
+  reasoning: on
+  max_tokens: null
+  system_prompt: "" # an empty system prompt is not sent
+  user_template: |- # user message: the request, then the pasted text of the document
     {{request}}
 
     {{document}}

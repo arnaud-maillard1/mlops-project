@@ -31,6 +31,12 @@ Commands run from the repository root; `uv run` installs the dependencies declar
 
 ### Dataset
 
+Send the selected documents (one `.txt` file each) to the model, as a user of Open WebUI would, with the same request for all and the `generation` settings of `params.yaml`. The traces appear in Langfuse, ready to be annotated. Needs `MEDUSE_API_KEY` (see below):
+
+```bash
+uv run python -m eval.dataset.send_requests path/to/documents --request "Summarize this document."
+```
+
 Export the annotated cases from Langfuse into `datasets/<version>/`:
 
 ```bash
