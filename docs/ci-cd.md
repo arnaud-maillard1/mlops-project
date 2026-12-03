@@ -67,16 +67,26 @@ If the judge validation fails (Cohen's kappa < 0.6 on a criterion, see `docs/pro
 ## DVC pipeline
 
 ```mermaid
-flowchart LR
-    DS["Frozen dataset"] -- "documents + requests" --> GEN
-    P["params.yaml"] -- "system prompt, temperature" --> GEN
-    P -- "judge prompt" --> JU
-    GEN["Generate<br/>(evaluated model)"] -- "summaries" --> JU["Judge<br/>(judge model)"]
-    DS -- "documents + expected key points" --> JU
-    JU -- "per-case verdicts<br/>(fidelity, coverage, ...)" --> SC["Score"]
-    SC -- "pass rate" --> CMP["Compare"]
-    MAIN["Verdicts of main (vN)"] -- "vN verdicts" --> CMP
-    CMP -- "difference + p-value" --> R["Results"]
+flowchart TB
+    VAL[("val.jsonl<br/>dataset: vX")]
+
+    VAL --> GEN(["generate<br/>params: generation"])
+    VAL --> VJ(["validate_judge<br/>params: judge"])
+    VAL --> JU
+
+    GEN --> ANS["out/answers.jsonl"]
+    VJ --> KAP["out/judge_validation.json"]
+    ANS --> JU(["judge<br/>params: judge"])
+    JU --> VER["out/verdicts.jsonl"]
+    VER --> SC(["score"])
+    SC --> MET["out/metrics.json"]
+
+    subgraph after["After dvc repro (CI step, outside DVC)"]
+        CMP(["compare"])
+    end
+    VER --> CMP
+    MAIN[("verdicts of main (vN)")] --> CMP
+    CMP --> DIFF["difference + p-value"]
 ```
 
 The stages are declared in `dvc.yaml`. Each one lists the scripts, files and sections of `params.yaml` it depends on; DVC hashes them and reruns a stage only if one of them changed. This gives the reuse of vN's results "under identical conditions" required by `eval/README.md`, without custom cache keys:
