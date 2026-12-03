@@ -19,7 +19,9 @@ services:
     environment:
       # Point to langfuse-web on the shared mlops network
       LANGFUSE_HOST: http://langfuse-web:3000
-      OTEL_EXPORTER_OTLP_ENDPOINT: http://langfuse-web:3000
+      LANGFUSE_OTEL_HOST: http://langfuse-web:3000
+      # Enable debug logging for troubleshooting
+      LANGFUSE_DEBUG: "True"
     networks:
       - default   # Keep access to vllm and postgres
       - mlops     # Join shared network to reach langfuse-web
