@@ -47,7 +47,7 @@ The code is split in two packages: `eval/dataset/` builds the frozen datasets (s
 
 `eval.yml` has one concurrency group per PR: a new push to a PR cancels the run in progress for that PR. Only one evaluation uses the GPUs at a time because meduse has a single runner, which runs one job at a time. PRs from forks are not run, since the runner must not execute their code.
 
-The bot pushes with `GITHUB_TOKEN`, which does not start new workflows, so its commits do not loop. Since no workflow runs on the bot commit, the workflow sets the commit status on that new SHA itself, so the required check is present on the PR head.
+The bot pushes with `GITHUB_TOKEN`, which does not start new workflows, and marks its commits `[skip ci]`, otherwise GitHub queues a run awaiting approval on them; its commits therefore do not loop. Since no workflow runs on the bot commit, the workflow sets the commit status on that new SHA itself, so the required check is present on the PR head.
 
 ## What gets run
 

@@ -114,8 +114,9 @@ jobs:
         env:
           OUT: ${{ steps.results.outputs.out }}
         # The pipeline outputs (out/, dvc.lock) go with the summary: merged, they are the new baseline.
-        # Pushed with GITHUB_TOKEN, which starts no workflow: no loop, but no checks on the new commit either
-        # (set below as commit statuses). Fails if the branch moved meanwhile: the new push restarts the run.
+        # Pushed with GITHUB_TOKEN, and [skip ci] so that GitHub does not queue a run awaiting approval on it:
+        # no loop, but no checks on the new commit either (set below as commit statuses).
+        # Fails if the branch moved meanwhile: the new push restarts the run.
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -123,7 +124,7 @@ jobs:
           if git diff --cached --quiet; then
             echo "Results unchanged, nothing to commit."
           else
-            git commit -m "eval: results of PR #${PR} (${OUT#results/})"
+            git commit -m "eval: results of PR #${PR} (${OUT#results/}) [skip ci]"
             git push origin "HEAD:refs/heads/${HEAD_REF}"
           fi
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
