@@ -1,0 +1,26 @@
+{
+  "kind": "baseline",
+  "changed": "dataset",
+  "pr": 5,
+  "candidate": {
+    "commit": "dc4128be32d00a15f81b4df3b5f7fe2d863ab9c6",
+    "version": "summary-v1"
+  },
+  "baseline": {
+    "commit": "18d29fdeae53323642015c6937df972a3d4bb733",
+    "version": "summary-v1",
+    "verdicts_md5": null
+  },
+  "served_model": {
+    "name": "cyankiwi/Qwen3.8-Flash-Next-AWQ-INT4",
+    "revision": null
+  },
+  "dataset": {
+    "version": "fake",
+    "sha256": "de557bcc0cae5e03d6682ad6fff38cf97ce3150a60321f1cc14af93ca3c6df7d"
+  },
+  "upstream_commit": "6e9e7d8eba814ba2a5421f9c5ff17a1dcdb181aa",
+  "seed": null,
+  "workflow_run": "https://github.com/arnaud-maillard1/mlops-project/actions/runs/47697550590",
+  "langfuse_run": null
+}

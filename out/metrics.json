@@ -1,0 +1,15 @@
+{
+  "n": 3,
+  "pass_rate": 1.0,
+  "invalid": 0,
+  "criteria": {
+    "fidelity": {
+      "pass_rate": 1.0,
+      "invalid": 0
+    },
+    "coverage": {
+      "pass_rate": 1.0,
+      "invalid": 0
+    }
+  }
+}
