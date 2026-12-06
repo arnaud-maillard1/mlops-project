@@ -11,6 +11,11 @@ Writes `kind` and `run` to $GITHUB_OUTPUT (printed otherwise). Exits with 1 when
     code            true   new baseline
     dataset_files   false  new dataset folder only: dataset checks (not implemented yet)
     none            false  nothing to evaluate (version, comments, other files)
+
+Only a generation change is compared with the production version, so only a generation change must
+come alone: mixed with anything else, the difference could not be attributed to it. Judge, dataset and
+code changes all end in a new baseline without comparison, so they can be mixed; the kind reported is
+then the one whose run covers the others (dataset, then judge, then code).
 """
 
 import argparse
@@ -52,14 +57,15 @@ def classify(base: str) -> tuple[str, bool]:
             "(docs/ci-cd.md, section Open decisions)."
         )
     kinds = changed | {"dataset"} if dataset_files else changed  # a new dataset folder counts as a dataset change
-    if len(kinds) > 1:
+    if "generation" in kinds and len(kinds) > 1:
         fail(
-            f"This PR changes {', '.join(sorted(kinds))}: "
-            "a PR must change only one of generation, judge, dataset or the evaluation code, "
-            "otherwise their effects are confounded. Split the PR."
+            f"This PR changes {', '.join(sorted(kinds))}: a generation change is compared with the production "
+            "version, so it must come alone, otherwise the difference cannot be attributed to it. Split the PR."
         )
     if changed:
-        return changed.pop(), True
+        if len(changed) > 1:
+            print(f"Changes: {', '.join(sorted(changed))} (new baseline, no comparison)")
+        return next(k for k in ("generation", "dataset", "judge", "code") if k in changed), True
     if dataset_files:
         return "dataset_files", False
     return "none", False

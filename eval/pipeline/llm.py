@@ -20,11 +20,17 @@ def _client() -> OpenAI:
 
 
 def chat(
-    messages: list[dict], temperature: float | None, max_tokens: int | None, reasoning: bool, eval_traffic: bool = True
+    messages: list[dict],
+    temperature: float | None,
+    max_tokens: int | None,
+    reasoning: bool,
+    eval_traffic: bool = True,
+    seed: int | None = None,
 ) -> str:
     """Send the messages and return the text of the answer (without the reasoning).
 
-    temperature or max_tokens None: not set, the served model uses its default.
+    temperature, max_tokens or seed None: not set, the served model uses its default.
+    A fixed seed makes sampling at temperature > 0 repeatable on vLLM (docs/ci-cd.md, Reproducibility).
 
     eval_traffic tags the Langfuse trace `eval`, to exclude it from the annotation (docs/ci-cd.md).
     Requests that simulate users, to build the dataset, must not be tagged.
@@ -37,6 +43,7 @@ def chat(
         messages=messages,
         temperature=temperature,
         max_tokens=max_tokens,
+        seed=seed,
         extra_body=extra_body,
     )
     return response.choices[0].message.content or ""
