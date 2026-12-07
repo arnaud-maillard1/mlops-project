@@ -31,6 +31,8 @@ def export(source: Source, version: str, out: Path) -> DatasetMeta:
         missing = [c for c in source.criteria if c not in case.labels]
         if missing:
             excluded.append(Excluded(trace_id=case.trace_id, reason="missing label: " + ", ".join(missing)))
+        elif not case.key_points:  # the judge checks coverage against them
+            excluded.append(Excluded(trace_id=case.trace_id, reason="no key points"))
         else:
             splits[split_of(case.document_id)].append(case)
 

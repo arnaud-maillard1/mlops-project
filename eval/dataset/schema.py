@@ -21,7 +21,7 @@ class Case(BaseModel):
     document: str  # full text of the document, as the model received it
     answer: str  # answer of the model that the labels judge
     labels: dict[str, bool]  # human label per criterion, e.g. {"fidelity": true}
-    key_points: list[str] = []  # TODO: not decided yet whether the judge uses them (eval/TODO.md)
+    key_points: list[str] = []  # expected key points, written by the annotator; the judge checks coverage against them
 
     @computed_field
     @property
