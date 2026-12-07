@@ -6,7 +6,7 @@ Writes out/answers.jsonl, one line {"trace_id": ..., "answer": ...} per case.
 import json
 from pathlib import Path
 
-from eval.dataset.schema import load_cases
+from eval.dataset.schema import MESSAGE_SEPARATOR, load_cases
 from eval.pipeline.llm import chat
 from eval.pipeline.params import load_params
 
@@ -14,8 +14,7 @@ OUT = Path("out/answers.jsonl")
 
 
 def prepare_messages(request: str, document: str, generation: dict) -> list[dict]:
-    user = generation["user_template"].replace("{{request}}", request).replace("{{document}}", document)
-    messages = [{"role": "user", "content": user}]
+    messages = [{"role": "user", "content": request + MESSAGE_SEPARATOR + document}]
     if generation["system_prompt"]:  # an empty system prompt is not sent
         messages.insert(0, {"role": "system", "content": generation["system_prompt"]})
     return messages

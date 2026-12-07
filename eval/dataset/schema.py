@@ -10,6 +10,10 @@ from pathlib import Path
 
 from pydantic import BaseModel, computed_field
 
+# The user message, as a user writes it in the chat: the request, a blank line, then the
+# pasted document. send_requests.py and the pipeline write it, LangfuseSource splits it.
+MESSAGE_SEPARATOR = "\n\n"
+
 
 class Case(BaseModel):
     trace_id: str

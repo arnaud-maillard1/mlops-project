@@ -3,7 +3,7 @@
     python -m eval.dataset.send_requests path/to/documents --request "Summarize this document."
 
 Every .txt file of the folder is sent with the same request, using the `generation` settings
-of params.yaml (system prompt, user template, temperature...). The requests are not tagged
+of params.yaml (system prompt, temperature...). The requests are not tagged
 `eval`: their traces appear in Langfuse like user traffic, ready to be annotated.
 """
 
