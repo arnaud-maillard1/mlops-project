@@ -37,10 +37,11 @@ Ce projet de MLOps s'appuie donc sur ces piliers du MLOps :
 
 Le dataset est constitué à partir de demandes de synthèse envoyées par l'équipe du projet MLOps via le chat, sur des articles scientifiques en accès libre. Ces requêtes suivent le même chemin que celles des utilisateurs : elles sont tracées dans Langfuse, puis sélectionnées et annotées. Les requêtes réelles des autres utilisateurs pourront compléter le dataset par la suite.
 
-L'évaluation porte sur des critères vérifiables (fidélité au document, présence des points clés, respect du format), pas sur le style, qui relève des préférences de chacun. Par exemple :
+L'évaluation porte sur des critères vérifiables (fidélité au document, présence des points clés, respect du format), pas sur le style, qui relève des préférences de chacun. Les trois critères retenus :
 
 - **Fidélité** : chaque fait, chiffre et conclusion de la synthèse figure dans l'article, sans déformation (évaluée par le juge).
 - **Couverture** : la synthèse contient chacun des points clés de l'article (évaluée par le juge).
+- **Format** : la synthèse compte entre 150 et 250 mots (évaluée par le juge).
 
 Les **points clés** sont les 3 à 5 idées qu'une bonne synthèse d'un article doit contenir, par exemple son objectif, son résultat principal et sa limite principale. Un annotateur les rédige pour chaque article, avant de lire les synthèses. Le prompt du juge est le même pour tous les articles : les points clés lui indiquent ce qui compte dans un article donné. Sans eux, le juge déciderait lui-même de ce qui est important, et la couverture deviendrait un critère subjectif.
 
@@ -74,12 +75,20 @@ Nouvelles versions du prompt et des paramètres, écrites à la main ou génér�
 
 **Objectif global :** d'ici la présentation finale (14.12.2026), mettre en place un LLM juge fiable, validé sur un dataset annoté par l'équipe, qui évalue automatiquement les synthèses du LLM local et permet de comparer deux versions de sa configuration. Les objectifs O1 à O4 en détaillent les critères de réussite.
 
+Les objectifs sont ceux présentés au séminaire (slide « Goal: make the objectives SMART »).
+
 | Objectif | Spécifique | Mesurable | Atteignable | Pertinent | Temporel |
 |---|---|---|---|---|---|
-| **O1 — Traçabilité** | Tracer les requêtes de la tâche de synthèse avec leur version (prompt, paramètres, modèle) | 100 % des requêtes tracées ; latence (p50 et p95) mesurée avec 4 utilisateurs simultanés simulés | Callback Langfuse natif de LiteLLM | Sans savoir quelle version a produit une réponse, aucune évaluation n'est exploitable | 14.12.2026 |
-| **O2 — Dataset annoté** | Constituer un dataset à partir d'un échantillon de traces Langfuse, annoté OUI/NON sur chaque critère, exporté figé et divisé en train et val | Au moins 60 cas ; k de Cohen ≥ 0,7 entre deux annotateurs sur un sous-ensemble commun de 20 cas ; export versionné, avec son hash dans `params.yaml` | Files d'annotation et datasets intégrés à Langfuse ; articles en accès libre, annotés par l'équipe | Le juge est validé contre ces labels : si deux humains ne s'accordent pas entre eux, l'accord du juge avec eux n'a pas de sens | 14.12.2026 |
-| **O3 — Évaluation fiable** | Obtenir un juge dont les verdicts concordent avec les annotations humaines, critère par critère | k de Cohen ≥ 0,6 sur chaque critère, mesuré sur le val set (prompt du juge ajusté sur le train set uniquement), avec intervalle de confiance à 95 % et matrice de confusion | Critères binaires et vérifiables, petit dataset annoté par l'équipe | Le juge est le cœur du projet : s'il n'est pas fiable, ses scores n'ont aucune valeur | 14.12.2026 |
-| **O4 — Comparaison automatisée** | Comparer au moins une nouvelle version à la version en production sur le val set, dans les mêmes conditions (dataset, juge, modèle, mode de serving) | Comparaison exécutée par le runner CI ; écart de taux de réussite et significativité statistique rapportés ; résultats stockés | Runner auto-hébergé sur le serveur existant ; pipeline qui réutilise le juge validé en O3 ; une seule comparaison exigée | Démontre l'usage du juge pour prendre une décision, de manière automatisée | Présentation finale (14.12.2026) |
+| **O1 — Traçabilité** | Tracer chaque requête de synthèse avec la version de sa configuration | 100 % des requêtes tracées ; latence p50 et p95 mesurée avec 4 utilisateurs simulés | Callback Langfuse natif de LiteLLM | Sans la version, aucune évaluation n'est exploitable | 14.12.2026 |
+| **O2 — Dataset annoté** | Un dataset train / val figé, construit à partir de traces Langfuse sélectionnées | Au moins 60 cas ; deux annotateurs d'accord avec un k de Cohen ≥ 0,7 | Files d'annotation intégrées à Langfuse | Le juge ne vaut que ce que valent ses labels | 14.12.2026 |
+| **O3 — Juge fiable** | Un juge d'accord avec les labels humains sur la fidélité, la couverture et le format | k de Cohen ≥ 0,6 sur chaque critère, sur des données mises de côté | Critères binaires et vérifiables, petit dataset annoté par l'équipe | Un juge non fiable rend tous les scores sans valeur | 14.12.2026 |
+| **O4 — Comparaison automatisée** | Comparer vN+1 à vN sur le val set, dans les mêmes conditions | Écart de taux de réussite et significativité statistique rapportés | Runner CI auto-hébergé, qui réutilise le juge validé en O3 | Le juge devient un outil de décision | 14.12.2026 |
+
+Précisions sur la mise en œuvre, qui ne changent pas les critères de réussite :
+
+- **O2** : l'accord entre annotateurs est mesuré sur un sous-ensemble de cas annotés par les deux ; le hash du val set exporté est indiqué dans `params.yaml`.
+- **O3** : le critère de format retenu est la longueur (150 à 250 mots, section 3). Les données mises de côté sont le val set ; le prompt du juge est ajusté sur le train set uniquement. La validation rapporte aussi l'intervalle de confiance à 95 % et la matrice de confusion.
+- **O4** : les mêmes conditions sont le même dataset, le même juge, le même modèle et le même mode de serving. Les résultats sont stockés dans Git (section 7).
 
 ### Métriques utilisées
 
