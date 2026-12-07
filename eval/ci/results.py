@@ -155,7 +155,6 @@ def write(out: Path, kind: str, base: str, served_model: str, run_url: str, pr: 
         "upstream_commit": upstream_commit(),
         "seed": params["generation"].get("seed"),
         "workflow_run": run_url,
-        "langfuse_run": None,  # judge scores are not pushed to Langfuse yet
     }
     metrics["summary"] = summary(metrics)
 
