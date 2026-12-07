@@ -34,6 +34,7 @@ def main() -> None:
                 generation["temperature"],
                 generation["max_tokens"],
                 generation["reasoning"],
+                seed=generation.get("seed"),  # optional in params.yaml
             )
             f.write(json.dumps({"trace_id": case.trace_id, "answer": answer}, ensure_ascii=False) + "\n")
             print(f"{i}/{len(cases)} {case.trace_id}")

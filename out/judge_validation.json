@@ -1,0 +1,49 @@
+{
+  "judge_version": "judge-v1",
+  "dataset_version": "fake",
+  "n": 3,
+  "kappa_min": 0.6,
+  "passed": true,
+  "criteria": {
+    "fidelity": {
+      "kappa": 1.0,
+      "ci95": [
+        1.0,
+        1.0
+      ],
+      "agreement": 1.0,
+      "confusion": [
+        {
+          "judge": true,
+          "human": true,
+          "n": 2
+        },
+        {
+          "judge": false,
+          "human": false,
+          "n": 1
+        }
+      ]
+    },
+    "coverage": {
+      "kappa": 1.0,
+      "ci95": [
+        1.0,
+        1.0
+      ],
+      "agreement": 1.0,
+      "confusion": [
+        {
+          "judge": true,
+          "human": true,
+          "n": 2
+        },
+        {
+          "judge": false,
+          "human": false,
+          "n": 1
+        }
+      ]
+    }
+  }
+}

@@ -59,7 +59,13 @@ Run the pipeline; DVC only reruns the stages whose inputs (scripts, dataset, sec
 uv run dvc repro
 ```
 
-To run it on the fake dataset, set `dataset.version: fake` in `params.yaml`; never commit that change, nor the outputs and `dvc.lock` it produces.
+Until the first real dataset version, `params.yaml` names the fake dataset (`dataset.version: fake`); export it first with the command above (the CI does it with `python -m eval.ci.dataset`). Its results only check the plumbing.
+
+Compare the verdicts in `out/` with those of the production version, committed on `main` (paired McNemar test, what the CI reports on a generation PR):
+
+```bash
+uv run python -m eval.pipeline.compare --base main
+```
 
 The stages write their outputs in `out/`, committed to Git with `dvc.lock`:
 
