@@ -23,7 +23,7 @@ Human evaluation, however, remains slow and expensive @zheng2023judging. Automat
 An LLM judge is an LLM that evaluates an output against predefined criteria @gu2024survey. @fig-judge-workflow summarizes how it works, described below from left to right.
 
 #figure(
-  image("../resources/img/judge-workflow.svg", width: 100%),
+  image("../resources/img/judge-workflow.svg", width: 80%),
   caption: [Basic LLM-as-a-judge workflow. Adapted from @wikimedia-judge-workflow.],
 ) <fig-judge-workflow>
 

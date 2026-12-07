@@ -5,7 +5,7 @@
 // Document options
 //
 #let option = (
-  type: "draft", // [draft|final]
+  type: "final", // [draft|final]
   lang: "en", // [en|fr|de]
 )
 //-------------------------------------
@@ -28,7 +28,7 @@
 #let doc = (
   title: [MLOps project],
   abbr: "Report abbr",
-  subtitle: [Your subtitle],
+  subtitle: [Continuous evaluation of LLM configurations with an LLM-as-a-judge],
   url: "https://synd.hevs.io",
   logos: (
     tp_topleft: image("resources/img/hesso.png", height: 1.5cm),
@@ -67,15 +67,15 @@
     orientation_url: none,
   ),
   course: (
-    name: "Course name",
+    name: "TSM_MachLeData",
     url: none,
-    prof: "Professeur",
+    prof: "Prof.: Mr Chapuis, Mr Wolf",
     email: none,
     class: none,
     semester: "Spring Semester 2026",
   ),
   keywords: ("Typst", "Template", "Report", "MSE", "HES-SO", "Computer Science"),
-  version: "v0.1.0",
+  version: "v0.2.0",
 )
 
 #let date = datetime.today()
@@ -90,15 +90,15 @@
 
 #let tableof = (
   toc: true,
-  tof: true,
-  tot: true, // Table
+  tof: false,
+  tot: false, // Table
   tol: false, // Table of code listings
-  toe: true, // Table of equations
+  toe: false, // Table of equations
   maxdepth: 3,
 )
 
 #let gloss = false
-#let appendix = true
+#let appendix = false
 #let bib = (
   display: true,
   path: "/tail/bibliography.bib",
