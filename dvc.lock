@@ -9,8 +9,8 @@ stages:
       size: 3021
     - path: eval/dataset/schema.py
       hash: md5
-      md5: b967754eb365c05ee147c1e54d92db1f
-      size: 1575
+      md5: bf9dcb24c59c69f45fa2a975c0e15230
+      size: 1781
     - path: eval/pipeline/judge.py
       hash: md5
       md5: 18c7762488659b29b22c12823ea054be
@@ -53,8 +53,8 @@ stages:
       size: 781
     - path: out/validation_verdicts.jsonl
       hash: md5
-      md5: 8dc3793fd9f790b0a3296c4329a23495
-      size: 3236
+      md5: 6c50e4436aa51b14c12b0d63aaaa960e
+      size: 3082
   generate:
     cmd: python -m eval.pipeline.generate
     deps:
@@ -64,12 +64,12 @@ stages:
       size: 3021
     - path: eval/dataset/schema.py
       hash: md5
-      md5: b967754eb365c05ee147c1e54d92db1f
-      size: 1575
+      md5: bf9dcb24c59c69f45fa2a975c0e15230
+      size: 1781
     - path: eval/pipeline/generate.py
       hash: md5
-      md5: 02edd4d6c8847bf81b87d2f6db327c2c
-      size: 1603
+      md5: 65771812f14d2250c0f8a6b194495ecf
+      size: 1551
     - path: eval/pipeline/llm.py
       hash: md5
       md5: ff7eb9deb535a3b4f208cc962f0a59f6
@@ -89,7 +89,6 @@ stages:
           reasoning: on
           max_tokens:
           system_prompt: ''
-          user_template: "{{request}}\n\n{{document}}"
         model:
           name: cyankiwi/Qwen3.8-Flash-Next-AWQ-INT4
           revision: <hugging-face-commit-hash>
@@ -97,8 +96,8 @@ stages:
     outs:
     - path: out/answers.jsonl
       hash: md5
-      md5: 2949bdb64f3b35111898e5fb1497292c
-      size: 1305
+      md5: 5a4eafdeb0460a606c754edf865bae6d
+      size: 1262
   judge:
     cmd: python -m eval.pipeline.judge
     deps:
@@ -108,8 +107,8 @@ stages:
       size: 3021
     - path: eval/dataset/schema.py
       hash: md5
-      md5: b967754eb365c05ee147c1e54d92db1f
-      size: 1575
+      md5: bf9dcb24c59c69f45fa2a975c0e15230
+      size: 1781
     - path: eval/pipeline/judge.py
       hash: md5
       md5: 18c7762488659b29b22c12823ea054be
@@ -124,8 +123,8 @@ stages:
       size: 300
     - path: out/answers.jsonl
       hash: md5
-      md5: 2949bdb64f3b35111898e5fb1497292c
-      size: 1305
+      md5: 5a4eafdeb0460a606c754edf865bae6d
+      size: 1262
     - path: out/judge_validation.json
       hash: md5
       md5: 5f921ad5ab6b1f5f6b700f40ffb64db8
@@ -152,8 +151,8 @@ stages:
     outs:
     - path: out/verdicts.jsonl
       hash: md5
-      md5: aa3139367842b31b7ed196574b9c483d
-      size: 2754
+      md5: 2c8ca950287a42edfd53288f096288e4
+      size: 2602
   score:
     cmd: python -m eval.pipeline.score
     deps:
@@ -163,8 +162,8 @@ stages:
       size: 1176
     - path: out/verdicts.jsonl
       hash: md5
-      md5: aa3139367842b31b7ed196574b9c483d
-      size: 2754
+      md5: 2c8ca950287a42edfd53288f096288e4
+      size: 2602
     outs:
     - path: out/metrics.json
       hash: md5

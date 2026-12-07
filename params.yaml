@@ -15,15 +15,13 @@ model:
 # v1 reproduces what Open WebUI sends by default (checked on a Langfuse trace): no system
 # prompt, no temperature, no max_tokens, reasoning left to the model. Not reproduced: the
 # tools Open WebUI also sends (eval/TODO.md). null = not set, vLLM uses the model default.
+# The user message is not configurable: it is written as the user did (MESSAGE_SEPARATOR,
+# eval/dataset/schema.py).
 generation:
   temperature: null
   reasoning: on
   max_tokens: null
   system_prompt: "" # an empty system prompt is not sent
-  user_template: |- # user message: the request, then the pasted text of the document
-    {{request}}
-
-    {{document}}
 
 judge:
   # TODO(team): add the third criterion, format compliance (4 sections in order,

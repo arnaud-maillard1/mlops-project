@@ -1,0 +1,95 @@
+{
+  "pipeline": {
+    "n": 3,
+    "pass_rate": 1.0,
+    "invalid": 0,
+    "criteria": {
+      "fidelity": {
+        "pass_rate": 1.0,
+        "invalid": 0
+      },
+      "coverage": {
+        "pass_rate": 1.0,
+        "invalid": 0
+      }
+    }
+  },
+  "judge_validation": {
+    "judge_version": "judge-v1",
+    "dataset_version": "fake",
+    "n": 3,
+    "kappa_min": 0.6,
+    "passed": true,
+    "criteria": {
+      "fidelity": {
+        "kappa": 1.0,
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "agreement": 1.0,
+        "confusion": [
+          {
+            "judge": true,
+            "human": true,
+            "n": 2
+          },
+          {
+            "judge": false,
+            "human": false,
+            "n": 1
+          }
+        ]
+      },
+      "coverage": {
+        "kappa": 1.0,
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "agreement": 1.0,
+        "confusion": [
+          {
+            "judge": true,
+            "human": true,
+            "n": 2
+          },
+          {
+            "judge": false,
+            "human": false,
+            "n": 1
+          }
+        ]
+      }
+    }
+  },
+  "comparison": {
+    "n": 3,
+    "test": "McNemar exact, two-sided",
+    "baseline_pass_rate": 1.0,
+    "candidate_pass_rate": 1.0,
+    "difference": 0.0,
+    "gained": 0,
+    "lost": 0,
+    "p_value": 1.0,
+    "criteria": {
+      "fidelity": {
+        "baseline_pass_rate": 1.0,
+        "candidate_pass_rate": 1.0,
+        "difference": 0.0,
+        "gained": 0,
+        "lost": 0,
+        "p_value": 1.0
+      },
+      "coverage": {
+        "baseline_pass_rate": 1.0,
+        "candidate_pass_rate": 1.0,
+        "difference": 0.0,
+        "gained": 0,
+        "lost": 0,
+        "p_value": 1.0
+      }
+    }
+  },
+  "summary": "pass rate 100 %, +0 pts vs vN (p = 1.00)"
+}
