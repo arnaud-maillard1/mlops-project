@@ -1,6 +1,6 @@
 # CI/CD: evaluation runs and results storage
 
-Status: `eval.yml` runs the pipeline and the comparison, on the fake dataset until the first real version (see [Dataset](#dataset)). Not implemented yet: `promote.yml`, the dataset checks other than the hash and the size, the stale baseline check, the judge scores in Langfuse. The functional requirements are in `eval/README.md` and `infra/mlops/runner/README.md`; this document describes how they are met.
+Status: `eval.yml` runs the pipeline and the comparison, on the fake dataset until the first real version (see [Dataset](#dataset)). Not implemented yet: the dataset checks other than the hash and the size, the stale baseline check. The functional requirements are in `eval/README.md` and `infra/mlops/runner/README.md`; this document describes how they are met.
 
 ## Overview
 
@@ -12,7 +12,7 @@ Every change to the configuration goes through a pull request, and the pull requ
 4. For a comparison, the verdicts of the production version (vN) are read from the PR's base commit on `main` (`out/verdicts.jsonl` is committed), and a paired significance test compares them with the candidate's.
 5. The bot commits `out/`, `dvc.lock` and `results/pr<N>_<version>/` to the PR branch, posts the report as a PR comment and sets a commit status.
 6. Decision, made by a human:
-   - **merged** (squash merge): `main` receives the configuration, its outputs and `dvc.lock` (the new baseline) and the results summary. `promote.yml` tags the commit `prod/<version>` and applies the configuration.
+   - **merged** (squash merge): `main` receives the configuration, its outputs and `dvc.lock` (the new baseline) and the results summary. The team then applies the configuration to the service by hand (system prompt and generation parameters, in Open WebUI); no workflow does it.
    - **closed**: the results stay available on the PR (`refs/pull/<N>/head`, kept by GitHub after the branch is deleted).
 
 Putting a configuration in production is therefore a manual step: merging the PR. A green check only means the evaluation ran; the reviewer reads the difference and its significance before merging.
@@ -41,8 +41,6 @@ flowchart LR
 | Workflow | Runs on | Trigger | Does |
 |---|---|---|---|
 | `eval.yml` | `classify` on a GitHub-hosted runner, `evaluate` on the self-hosted runner (GPU server) | every PR to `main`, so that its checks can be required; `classify` decides from the changed files and sections whether `evaluate` runs. Manual (`workflow_dispatch`) for debugging | Steps 2 to 5 of the overview |
-| `promote.yml` | self-hosted runner | push to `main` touching `params.yaml` | Tags `prod/<version>`, applies the configuration (no GPU needed) |
-
 The code is split in two packages: `eval/dataset/` builds the frozen datasets (schema of a case, shared with the pipeline; export from Langfuse), and `eval/pipeline/` holds the stages of `dvc.yaml` and the comparison. A change to the export code alone does not trigger an evaluation, since it changes neither a dataset nor the way one is evaluated.
 
 `eval.yml` has one concurrency group per PR: a new push to a PR cancels the run in progress for that PR. Only one evaluation uses the GPUs at a time because meduse has a single runner, which runs one job at a time. PRs from forks are not run, since the runner must not execute their code.
@@ -172,8 +170,6 @@ Rejected alternatives:
 | Per-case answers and verdicts | `out/`, committed in Git (`cache: false`), their hashes in `dvc.lock` | Small, readable in the PR |
 | Metrics (`metrics.json`, `judge_validation.json`) | `out/`, committed in Git (`cache: false`) | Small, shown by `dvc metrics diff` |
 | Summary of each run | `results/pr<N>_<version>/`, committed in Git | Readable history in `main`, one folder per PR |
-| Judge scores per trace | Langfuse (dataset run named `<version>@pr<N>`) | Browsing the cases and comparing runs side by side in the UI |
-
 There is no DVC remote: DVC only decides which stages to rerun. The outputs are small text files (about 100 kB per run), so they are committed to Git like the datasets. Every checkout has the results of its configuration, the reviewer reads the per-case answers and verdicts in the PR, and nothing depends on the server being up or still existing. If the outputs grew large or became confidential, they would become cached outputs pushed to a remote, without changing the pipeline.
 
 Each `results/pr<N>_<version>/` folder contains:
@@ -191,12 +187,11 @@ Each `results/pr<N>_<version>/` folder contains:
   "served_model": {"name": "<from vLLM /v1/models>", "revision": "<...>"},
   "upstream_commit": "<infra/service/UPSTREAM_COMMIT>",
   "seed": 42,
-  "workflow_run": "<GitHub Actions run URL>",
-  "langfuse_run": "summary-v2@pr12"
+  "workflow_run": "<GitHub Actions run URL>"
 }
 ```
 
-`langfuse_run` stays `null` until the judge scores are pushed to Langfuse. The manifest also records the `dataset` block of `params.yaml`.
+The manifest also records the `dataset` block of `params.yaml`.
 
 The PR number is used instead of the branch name: branch names may contain `/`, and the number links to the discussion. A new push to the same PR overwrites its folder; earlier runs remain in the branch history.
 
@@ -209,8 +204,8 @@ The results of a run are committed next to the configuration they evaluate. With
 | PR head commit | results | commit status (e.g. "eval: +6 pts, p = 0.03") linking to the results folder |
 | PR | results | PR comment with `report.md`, updated on each run |
 | results | commits, PR, workflow run | `manifest.json` |
-| production | commit | tag `prod/<version>` set by `promote.yml` |
-| production trace in Langfuse | results | the trace carries `version`, the tag `prod/<version>` leads to the commit and its `results/` folder |
+| production | commit | last commit on `main` that changed `params.yaml` (`git log -- params.yaml`) |
+| production trace in Langfuse | results | the trace carries `version`, which names the folder `results/pr<N>_<version>/` |
 | rejected PR | results | `refs/pull/<N>/head`, kept by GitHub after the branch is deleted, outputs included |
 
 ## Rules and pitfalls
@@ -224,6 +219,5 @@ The results of a run are committed next to the configuration they evaluate. With
 
 ## Open decisions
 
-- **Applying the configuration in production.** Nothing applies `params.yaml` to the service yet: the LiteLLM configuration has no system prompt. `promote.yml` has to write it somewhere (Open WebUI model preset, LiteLLM hook, ...).
 - **Model change procedure.** Restart the service with the new model, run the evaluation manually on the PR to produce the new baseline, then merge.
 - **Repository settings.** Enable squash merge, require the `eval` check on `main`, give the workflow `contents: write` and `statuses: write`.

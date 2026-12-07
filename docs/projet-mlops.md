@@ -117,7 +117,7 @@ Tout est versionné dans Git, y compris les sorties du pipeline, dont les hashes
 | Serving | `infra/service/`, copie du dépôt de l'équipe, et `UPSTREAM_COMMIT`, qui indique la version copiée |
 | Stack MLOps : override Docker, configuration LiteLLM avec le callback Langfuse, Langfuse, installation du runner | `infra/mlops/` |
 | Dataset (questions, points clés, annotations) | `datasets/<version>/` (train, val et provenance), exports figés depuis Langfuse par un script, avec le hash du val set dans `meta.json` ; la version utilisée est choisie dans `params.yaml` |
-| Résultats d'évaluation, avec la configuration et les versions utilisées | Résumé de chaque évaluation (métriques, rapport, versions utilisées) dans `results/pr<N>_<version>/` ; réponses et verdicts par cas dans `out/`, commités avec `dvc.lock` ; les scores du juge sont aussi conservés dans Langfuse |
+| Résultats d'évaluation, avec la configuration et les versions utilisées | Résumé de chaque évaluation (métriques, rapport, versions utilisées) dans `results/pr<N>_<version>/` ; réponses et verdicts par cas dans `out/`, commités avec `dvc.lock` |
 
 Exemple de `params.yaml` (valeurs illustratives) :
 
@@ -166,7 +166,7 @@ Le serveur n'est pas accessible depuis un service de CI externe. Un **runner CI 
 
 Chaque modification de la configuration passe par une pull request. Le runner y évalue la modification, publie le rapport en commentaire, puis commit `dvc.lock` et le résumé des résultats (`results/pr<N>_<version>/`) sur la branche de la PR. Une PR ne change qu'un élément à la fois (génération, juge, dataset ou code d'évaluation), pour que l'effet mesuré lui soit attribuable ; la CI refuse une PR qui en change plusieurs.
 
-La mise en production d'une nouvelle configuration reste une décision manuelle, prise seulement si elle est meilleure avec un écart significatif : c'est le merge de la PR (squash merge). Le commit sur `main` contient alors à la fois la configuration et les résultats qui la justifient, et devient la nouvelle référence ; un workflow le marque d'un tag `prod/<version>`. Si la PR est fermée sans merge, ses résultats restent accessibles depuis la PR.
+La mise en production d'une nouvelle configuration reste une décision manuelle, prise seulement si elle est meilleure avec un écart significatif : c'est le merge de la PR (squash merge). Le commit sur `main` contient alors à la fois la configuration et les résultats qui la justifient, et devient la nouvelle référence. L'équipe applique ensuite à la main la configuration au service (prompt système et paramètres de génération, dans Open WebUI). Si la PR est fermée sans merge, ses résultats restent accessibles depuis la PR.
 
 Le détail (déclencheurs, choix des étapes à relancer, structure des résultats, lien avec les commits) est décrit dans `docs/ci-cd.md`.
 
@@ -181,4 +181,4 @@ Le détail (déclencheurs, choix des étapes à relancer, structure des résulta
 
 ## 9. À décider
 
-Accès des deux membres extérieurs à l'équipe au serveur et à Langfuse, façon d'appliquer `params.yaml` au service en production.
+Accès des deux membres extérieurs à l'équipe au serveur et à Langfuse.
