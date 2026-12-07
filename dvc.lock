@@ -1,0 +1,172 @@
+schema: '2.0'
+stages:
+  validate_judge:
+    cmd: python -m eval.pipeline.validate_judge
+    deps:
+    - path: datasets/fake/val.jsonl
+      hash: md5
+      md5: 0c47405271d01c5263f3e35001613f31
+      size: 3021
+    - path: eval/dataset/schema.py
+      hash: md5
+      md5: b967754eb365c05ee147c1e54d92db1f
+      size: 1575
+    - path: eval/pipeline/judge.py
+      hash: md5
+      md5: 18c7762488659b29b22c12823ea054be
+      size: 2260
+    - path: eval/pipeline/llm.py
+      hash: md5
+      md5: ff7eb9deb535a3b4f208cc962f0a59f6
+      size: 1640
+    - path: eval/pipeline/params.py
+      hash: md5
+      md5: 4c6917459d75c2d7ed57491b744de54b
+      size: 300
+    - path: eval/pipeline/validate_judge.py
+      hash: md5
+      md5: 26332152c6d16bf472637e6e4e925855
+      size: 3072
+    params:
+      params.yaml:
+        judge:
+          version: judge-v1
+          temperature: 0
+          reasoning: off
+          max_tokens: 2000
+          prompt: "You are evaluating the summary of a technical document.\n\nDocument:\n\
+            {{document}}\n\nKey points expected in the summary:\n{{key_points}}\n\n\
+            Summary to evaluate:\n{{summary}}\n\nEvaluate two criteria.\n\n1. Fidelity:
+            every fact, number and conclusion in the summary must appear in\n   the
+            document, without distortion. For each statement of the summary, quote\n\
+            \   the passage of the document that supports it. If a statement has no\n\
+            \   supporting passage or contradicts the document, fidelity = false.\n\
+            \n2. Coverage: for each expected key point, state whether the summary
+            contains it.\n   If every key point is present, coverage = true.\n\nAnswer
+            only with this JSON:\n{\"supporting_quotes\": [...], \"fidelity\": true
+            or false,\n \"key_points_found\": [true or false, ...], \"coverage\":
+            true or false, \"reason\": \"...\"}\n"
+    outs:
+    - path: out/judge_validation.json
+      hash: md5
+      md5: 5f921ad5ab6b1f5f6b700f40ffb64db8
+      size: 781
+    - path: out/validation_verdicts.jsonl
+      hash: md5
+      md5: 8dc3793fd9f790b0a3296c4329a23495
+      size: 3236
+  generate:
+    cmd: python -m eval.pipeline.generate
+    deps:
+    - path: datasets/fake/val.jsonl
+      hash: md5
+      md5: 0c47405271d01c5263f3e35001613f31
+      size: 3021
+    - path: eval/dataset/schema.py
+      hash: md5
+      md5: b967754eb365c05ee147c1e54d92db1f
+      size: 1575
+    - path: eval/pipeline/generate.py
+      hash: md5
+      md5: 02edd4d6c8847bf81b87d2f6db327c2c
+      size: 1603
+    - path: eval/pipeline/llm.py
+      hash: md5
+      md5: ff7eb9deb535a3b4f208cc962f0a59f6
+      size: 1640
+    - path: eval/pipeline/params.py
+      hash: md5
+      md5: 4c6917459d75c2d7ed57491b744de54b
+      size: 300
+    - path: infra/service/UPSTREAM_COMMIT
+      hash: md5
+      md5: 911f73880ea8b101c2fdca7662e53e70
+      size: 163
+    params:
+      params.yaml:
+        generation:
+          temperature:
+          reasoning: on
+          max_tokens:
+          system_prompt: ''
+          user_template: "{{request}}\n\n{{document}}"
+        model:
+          name: cyankiwi/Qwen3.8-Flash-Next-AWQ-INT4
+          revision: <hugging-face-commit-hash>
+          serving_mode: standard
+    outs:
+    - path: out/answers.jsonl
+      hash: md5
+      md5: 2949bdb64f3b35111898e5fb1497292c
+      size: 1305
+  judge:
+    cmd: python -m eval.pipeline.judge
+    deps:
+    - path: datasets/fake/val.jsonl
+      hash: md5
+      md5: 0c47405271d01c5263f3e35001613f31
+      size: 3021
+    - path: eval/dataset/schema.py
+      hash: md5
+      md5: b967754eb365c05ee147c1e54d92db1f
+      size: 1575
+    - path: eval/pipeline/judge.py
+      hash: md5
+      md5: 18c7762488659b29b22c12823ea054be
+      size: 2260
+    - path: eval/pipeline/llm.py
+      hash: md5
+      md5: ff7eb9deb535a3b4f208cc962f0a59f6
+      size: 1640
+    - path: eval/pipeline/params.py
+      hash: md5
+      md5: 4c6917459d75c2d7ed57491b744de54b
+      size: 300
+    - path: out/answers.jsonl
+      hash: md5
+      md5: 2949bdb64f3b35111898e5fb1497292c
+      size: 1305
+    - path: out/judge_validation.json
+      hash: md5
+      md5: 5f921ad5ab6b1f5f6b700f40ffb64db8
+      size: 781
+    params:
+      params.yaml:
+        judge:
+          version: judge-v1
+          temperature: 0
+          reasoning: off
+          max_tokens: 2000
+          prompt: "You are evaluating the summary of a technical document.\n\nDocument:\n\
+            {{document}}\n\nKey points expected in the summary:\n{{key_points}}\n\n\
+            Summary to evaluate:\n{{summary}}\n\nEvaluate two criteria.\n\n1. Fidelity:
+            every fact, number and conclusion in the summary must appear in\n   the
+            document, without distortion. For each statement of the summary, quote\n\
+            \   the passage of the document that supports it. If a statement has no\n\
+            \   supporting passage or contradicts the document, fidelity = false.\n\
+            \n2. Coverage: for each expected key point, state whether the summary
+            contains it.\n   If every key point is present, coverage = true.\n\nAnswer
+            only with this JSON:\n{\"supporting_quotes\": [...], \"fidelity\": true
+            or false,\n \"key_points_found\": [true or false, ...], \"coverage\":
+            true or false, \"reason\": \"...\"}\n"
+    outs:
+    - path: out/verdicts.jsonl
+      hash: md5
+      md5: aa3139367842b31b7ed196574b9c483d
+      size: 2754
+  score:
+    cmd: python -m eval.pipeline.score
+    deps:
+    - path: eval/pipeline/score.py
+      hash: md5
+      md5: 7d3750e40331b18bc3fc93a6c52c0281
+      size: 1176
+    - path: out/verdicts.jsonl
+      hash: md5
+      md5: aa3139367842b31b7ed196574b9c483d
+      size: 2754
+    outs:
+    - path: out/metrics.json
+      hash: md5
+      md5: 52e5ae02883bc8a8c62a9f6e11194519
+      size: 205
