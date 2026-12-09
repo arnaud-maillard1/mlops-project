@@ -62,8 +62,8 @@ judge:
 # Set by hand when the team decides to use a dataset version; sha256 is copied from
 # datasets/<version>/meta.json (see docs/ci-cd.md, section Dataset).
 # A change of dataset gives a new baseline, without comparison.
-# Placeholder until the first real version: `fake` is exported by the CI from
-# eval/dataset/fake_traces.json (5 cases, 3 in val), so its results only check the CI.
+# v1: 30 cases (20 train, 10 val). In val, length and coverage have a single human value:
+# they are not measurable for the judge validation (eval/pipeline/validate_judge.py).
 dataset:
-  version: fake # folder datasets/<version>/ (train.jsonl, val.jsonl, meta.json), frozen once merged
-  sha256: de557bcc0cae5e03d6682ad6fff38cf97ce3150a60321f1cc14af93ca3c6df7d # checked by the CI against the file
+  version: v1 # folder datasets/<version>/ (train.jsonl, val.jsonl, meta.json), frozen once merged
+  sha256: 53c0bb7f1a6ff6f43e07db8b1f9a921b044864edef049c78599e65d1fd71f021 # checked by the CI against the file

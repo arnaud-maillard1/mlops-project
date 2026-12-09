@@ -60,7 +60,7 @@ Only a `generation` change is compared with vN, so a `generation` change must co
 | `model.*`, `serving_mode` | none | CI fails: changing the served model requires a manual restart of the service (see [Open decisions](#open-decisions)) |
 | `version` only, comments | none | Skipped |
 
-If the judge validation fails (Cohen's kappa < 0.6 on a criterion, see `docs/projet-mlops.md` section 6), the run stops and no baseline is produced.
+If the judge validation fails (Cohen's kappa < 0.6 on a criterion, see `docs/projet-mlops.md` section 6), the run stops and no baseline is produced. A criterion with a single human value in val is not measurable: it is reported but does not stop the run.
 
 ## DVC pipeline
 
@@ -152,7 +152,7 @@ Implemented in `eval/ci/dataset.py`, run before the pipeline: the hash and the s
 | `dataset.sha256` matches `datasets/<version>/val.jsonl` | Copy error in `params.yaml` |
 | Items present in an earlier version keep their split | Train/val leak |
 | No document has items in both train and val | Export bug |
-| At least 60 cases | Objective O2 not met |
+| At least `MIN_CASES` cases (30 for v1; objective O2 asks for 60) | Objective O2 not met |
 
 ### Git rather than DVC for the dataset files
 
