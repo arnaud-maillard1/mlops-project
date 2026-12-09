@@ -60,7 +60,7 @@ Only a `generation` change is compared with vN, so a `generation` change must co
 | `model.*`, `serving_mode` | none | CI fails: changing the served model requires a manual restart of the service (see [Open decisions](#open-decisions)) |
 | `version` only, comments | none | Skipped |
 
-If the judge validation fails (Cohen's kappa < 0.6 on a criterion, see `docs/projet-mlops.md` section 6), the run stops and no baseline is produced. A criterion with a single human value in val is not measurable: it is reported but does not stop the run.
+If the judge validation fails (Cohen's kappa < 0.6 on a criterion, see `docs/projet-mlops.md` section 6), the run stops and no baseline is produced. A criterion with fewer than 3 cases of either human value in val is not measurable: it is reported but does not stop the run.
 
 ## DVC pipeline
 
