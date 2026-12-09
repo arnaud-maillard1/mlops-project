@@ -3,7 +3,8 @@
 Judges the annotated answers of val.jsonl and compares the verdicts with the labels,
 criterion by criterion: Cohen's kappa, its 95 % confidence interval and the confusion matrix.
 Writes out/validation_verdicts.jsonl and out/judge_validation.json, then exits with an error
-if the kappa of a criterion is below KAPPA_MIN or undefined.
+if the kappa of a measurable criterion is below KAPPA_MIN or undefined. A criterion is not
+measurable when the humans gave it a single value in val.jsonl.
 """
 
 import json
@@ -51,11 +52,13 @@ def main() -> None:
             f.write(json.dumps(line, ensure_ascii=False) + "\n")
             print(f"{i}/{len(cases)} {case.trace_id} judge {verdict} human {case.labels}")
 
-    criteria = {
-        criterion: agreement([v[criterion] for v in verdicts], [case.labels[criterion] for case in cases])
-        for criterion in cases[0].labels
-    }
-    failed = [c for c, a in criteria.items() if a["kappa"] is None or a["kappa"] < KAPPA_MIN]
+    criteria = {}
+    for criterion in cases[0].labels:
+        human = [case.labels[criterion] for case in cases]
+        criteria[criterion] = agreement([v[criterion] for v in verdicts], human)
+        # the humans gave a single value: kappa cannot measure agreement, the criterion is only reported
+        criteria[criterion]["measurable"] = len(set(human)) > 1
+    failed = [c for c, a in criteria.items() if a["measurable"] and (a["kappa"] is None or a["kappa"] < KAPPA_MIN)]
     result = {
         "judge_version": params["judge"]["version"],
         "dataset_version": params["dataset"]["version"],
