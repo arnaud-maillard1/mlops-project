@@ -63,7 +63,7 @@ judge:
 # Set by hand when the team decides to use a dataset version; sha256 is copied from
 # datasets/<version>/meta.json (see docs/ci-cd.md, section Dataset).
 # A change of dataset gives a new baseline, without comparison.
-# v1: 30 cases (20 train, 10 val). In val, no criterion has 3 cases of each human value:
+# v1: 29 cases (19 train, 10 val). In val, no criterion has 3 cases of each human value:
 # none is measurable, the judge is not validated on v1 (eval/pipeline/validate_judge.py).
 dataset:
   version: v1 # folder datasets/<version>/ (train.jsonl, val.jsonl, meta.json), frozen once merged

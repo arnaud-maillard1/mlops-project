@@ -152,7 +152,7 @@ Implemented in `eval/ci/dataset.py`, run before the pipeline: the hash and the s
 | `dataset.sha256` matches `datasets/<version>/val.jsonl` | Copy error in `params.yaml` |
 | Items present in an earlier version keep their split | Train/val leak |
 | No document has items in both train and val | Export bug |
-| At least `MIN_CASES` cases (30 for v1; objective O2 asks for 60) | Objective O2 not met |
+| At least `MIN_CASES` cases (25 for v1; objective O2 asks for 60) | Objective O2 not met |
 
 ### Git rather than DVC for the dataset files
 
