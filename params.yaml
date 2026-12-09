@@ -25,7 +25,7 @@ generation:
 judge:
   # Criteria named as the Langfuse score configs (lowercased); only those in the labels of a
   # case are judged. The key points are written by the annotator for each document.
-  version: judge-v2 # a new judge version requires a new validation
+  version: judge-v3 # a new judge version requires a new validation
   temperature: 0
   reasoning: off
   max_tokens: 2000
@@ -52,7 +52,8 @@ judge:
     2. Coverage: for each expected key point, state whether the summary contains it.
        If every key point is present, coverage = true.
 
-    3. Length: if the summary has between 150 and 250 words, length = true.
+    3. Length: the summary has {{word_count}} words. If it has between 150 and 250
+       words, length = true.
 
     Answer only with this JSON:
     {"supporting_quotes": [...], "fidelity": true or false,

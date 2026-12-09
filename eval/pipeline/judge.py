@@ -7,6 +7,7 @@ or null when the answer of the judge is unreadable or misses the criterion.
 """
 
 import json
+import re
 from pathlib import Path
 
 from eval.dataset.schema import Case, load_cases
@@ -17,6 +18,11 @@ ANSWERS = Path("out/answers.jsonl")
 OUT = Path("out/verdicts.jsonl")
 
 
+def count_words(text: str) -> int:
+    """Words of the summary as the annotators count them: Markdown symbols (#, *, |, -...) are not words."""
+    return sum(1 for token in text.split() if re.search(r"\w", token))
+
+
 def prepare_judge_prompt(case: Case, summary: str, judge: dict) -> str:
     key_points = "\n".join(f"- {point}" for point in case.key_points)
     return (
@@ -24,6 +30,7 @@ def prepare_judge_prompt(case: Case, summary: str, judge: dict) -> str:
         .replace("{{document}}", case.document)
         .replace("{{key_points}}", key_points)
         .replace("{{summary}}", summary)
+        .replace("{{word_count}}", str(count_words(summary)))  # LLMs count words badly
     )
 
 
