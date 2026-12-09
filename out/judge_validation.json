@@ -1,49 +1,64 @@
 {
-  "judge_version": "judge-v1",
-  "dataset_version": "fake",
-  "n": 3,
+  "judge_version": "judge-v3",
+  "dataset_version": "v1",
+  "n": 10,
   "kappa_min": 0.6,
   "passed": true,
   "criteria": {
     "fidelity": {
-      "kappa": 1.0,
+      "kappa": 0.0,
       "ci95": [
-        1.0,
+        -1.0,
         1.0
       ],
-      "agreement": 1.0,
+      "agreement": 0.9,
       "confusion": [
         {
           "judge": true,
           "human": true,
-          "n": 2
+          "n": 9
         },
         {
-          "judge": false,
+          "judge": true,
           "human": false,
           "n": 1
         }
-      ]
+      ],
+      "measurable": false
     },
     "coverage": {
-      "kappa": 1.0,
+      "kappa": 0.0,
       "ci95": [
-        1.0,
-        1.0
+        -0.6198064213930023,
+        0.6198064213930023
       ],
-      "agreement": 1.0,
+      "agreement": 0.5,
       "confusion": [
         {
           "judge": true,
           "human": true,
-          "n": 2
+          "n": 5
         },
         {
           "judge": false,
-          "human": false,
-          "n": 1
+          "human": true,
+          "n": 5
         }
-      ]
+      ],
+      "measurable": false
+    },
+    "length": {
+      "kappa": null,
+      "ci95": null,
+      "agreement": 1.0,
+      "confusion": [
+        {
+          "judge": false,
+          "human": false,
+          "n": 10
+        }
+      ],
+      "measurable": false
     }
   }
 }
