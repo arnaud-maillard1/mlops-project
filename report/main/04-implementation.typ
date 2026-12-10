@@ -1,5 +1,4 @@
 #import "../metadata.typ": *
-#pagebreak()
 
 = Implementation <chap-implementation>
 
@@ -21,6 +20,8 @@
 // Tâche 4. Pour une configuration et un dataset : génération, jugement, contrôle de format,
 // métriques d'une version. Validation du juge contre les annotations humaines.
 
+On utilsie DVC pour pouvoir rerun uniquement ce qui est nécessaire et tous les résultats intermédiares, comme les summaries générés, le verdicts du juge, les metriques. Ensuite, la CI reprend ces résultats intermédiaires et métriques et les compare et fournit finalement un résultats qu'elle donne sous forme de de mardkwon en commataire de la PR.
+
 #figure(
   drawio("/resources/img/eval-pipeline.drawio.svg", width: 70%),
   caption: [Evaluation pipeline. Its stages are declared in DVC, which reruns only those whose inputs changed.],
@@ -40,8 +41,16 @@
   caption: [Stages run depending on what a pull request changes.],
 ) <tab-what-runs>
 
+=== Métriques utilisées
+
+
 == Continuous integration <sec-ci>
 
 // Tâche 2. Décider quoi évaluer à partir des changements de params.yaml, réutiliser les
 // résultats de vN dans des conditions identiques, stockage versionné des évaluations,
 // test de significativité apparié, runner sur les PR et à la demande, rapport dans la PR.
+
+#figure(
+  drawio("/resources/img/ci-workflow.drawio.svg", width: 100%),
+  caption: [CI workflow run on every pull request to `main`.],
+) <fig-ci-workflow>

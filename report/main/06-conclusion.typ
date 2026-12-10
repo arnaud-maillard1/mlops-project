@@ -1,5 +1,4 @@
 #import "../metadata.typ": *
-#pagebreak()
 
 = Conclusion <chap-conclusion>
 

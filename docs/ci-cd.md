@@ -17,24 +17,7 @@ Every change to the configuration goes through a pull request, and the pull requ
 
 Putting a configuration in production is therefore a manual step: merging the PR. A green check only means the evaluation ran; the reviewer reads the difference and its significance before merging.
 
-```mermaid
-flowchart LR
-    PR["PR to main"] --> C
-
-    subgraph gh["GitHub-hosted runner"]
-        C["classify<br/>what changed?"]
-    end
-
-    subgraph meduse["Self-hosted runner on meduse (GPU)"]
-        E1["Check the served model"] --> E2["Run the evaluation pipeline<br/>(PR vs main (vN))"]
-        E2 --> E3["Commit the results<br/>+ PR comment"]
-    end
-
-    C -- "to evaluate" --> E1
-    C -- "nothing to evaluate" --> OK["skipped ✅"]
-    C -- "invalid PR" --> KO["fails ❌"]
-    E3 --> H["Human: merge or close"]
-```
+![CI workflow](../report/resources/img/ci-workflow.drawio.svg)
 
 ## Triggers
 

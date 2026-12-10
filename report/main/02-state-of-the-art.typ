@@ -1,5 +1,4 @@
 #import "../metadata.typ": *
-#pagebreak()
 
 = LLM-as-a-Judge <chap-llm-judge>
 

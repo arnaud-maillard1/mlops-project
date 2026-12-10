@@ -1,5 +1,4 @@
 #import "../metadata.typ": *
-#pagebreak()
 
 = Results <chap-results>
 

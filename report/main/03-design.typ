@@ -1,25 +1,33 @@
 #import "../metadata.typ": *
-#pagebreak()
 
 = Design <chap-design>
 
 // Budget : environ 1,5 page.
 
+Here is the overview diagram :
+
+#figure(
+  drawio("/resources/img/mlops.drawio.svg", width: 100%),
+  caption: [Architecture: the MLOps stack added to the LLM service.],
+) <fig-architecture>
+
 == Improvement loop <sec-improvement-loop>
 
 // Hugo et tous. Les 8 étapes de la boucle : production, collecte, annotation, dataset,
-// validation du juge, amélioration, évaluation, décision. Schéma de la boucle à faire
-// (le schéma de Hugo est maintenant celui de l'architecture, ci-dessous).
+// validation du juge, amélioration, évaluation, décision. Au centre, la boucle de chaque
+// PR (même dataset, même juge) ; sur le côté, les étapes d'une nouvelle version du dataset.
+
+#figure(
+  drawio("/resources/img/improvement-loop.drawio.svg", width: 100%),
+  caption: [Improvement loop. The cycle in the centre runs for each pull request; the steps on the right only for a new dataset version.],
+) <fig-improvement-loop>
 
 == Architecture <sec-architecture>
 
 // Comment la pile MLOps (Langfuse, LiteLLM, runner CI auto-hébergé) s'ajoute au service
 // LLM existant, et comment les composants interagissent.
 
-#figure(
-  drawio("/resources/img/mlops.drawio.svg", width: 100%),
-  caption: [Architecture: the MLOps stack added to the existing LLM service.],
-) <fig-architecture>
+
 
 == Main design choices <sec-design-choices>
 
