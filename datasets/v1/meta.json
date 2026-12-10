@@ -1,0 +1,17 @@
+{
+  "version": "v1",
+  "source": "langfuse",
+  "exported_at": "2026-12-09T18:07:57Z",
+  "split_rule": "\"val\" if int(sha256(document_id), 16) % 100 < 30 else \"train\"",
+  "cases": {
+    "train": 19,
+    "val": 10
+  },
+  "excluded": [
+    {
+      "trace_id": "08e31b73fb0001456348c6a6ae33d9ad",
+      "reason": "missing label: length"
+    }
+  ],
+  "val_sha256": "53c0bb7f1a6ff6f43e07db8b1f9a921b044864edef049c78599e65d1fd71f021"
+}

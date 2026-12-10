@@ -111,7 +111,7 @@ def report(params: dict, kind: str, metrics: dict, manifest: dict, served_model:
         "|---|---|---|---|",
     ]
     for c, a in validation["criteria"].items():
-        kappa = "undefined" if a["kappa"] is None else f"{a['kappa']:.2f}"
+        kappa = "not measurable" if not a.get("measurable", True) else "undefined" if a["kappa"] is None else f"{a['kappa']:.2f}"
         ci = "" if a["ci95"] is None else f"[{a['ci95'][0]:.2f}, {a['ci95'][1]:.2f}]"
         lines.append(f"| `{c}` | {kappa} | {ci} | {pct(a['agreement'])} |")
 
@@ -155,7 +155,6 @@ def write(out: Path, kind: str, base: str, served_model: str, run_url: str, pr: 
         "upstream_commit": upstream_commit(),
         "seed": params["generation"].get("seed"),
         "workflow_run": run_url,
-        "langfuse_run": None,  # judge scores are not pushed to Langfuse yet
     }
     metrics["summary"] = summary(metrics)
 

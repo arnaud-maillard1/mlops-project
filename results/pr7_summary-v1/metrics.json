@@ -1,0 +1,86 @@
+{
+  "pipeline": {
+    "n": 10,
+    "pass_rate": 0.0,
+    "invalid": 0,
+    "criteria": {
+      "fidelity": {
+        "pass_rate": 1.0,
+        "invalid": 0
+      },
+      "coverage": {
+        "pass_rate": 0.7,
+        "invalid": 0
+      },
+      "length": {
+        "pass_rate": 0.0,
+        "invalid": 0
+      }
+    }
+  },
+  "judge_validation": {
+    "judge_version": "judge-v3",
+    "dataset_version": "v1",
+    "n": 10,
+    "kappa_min": 0.6,
+    "passed": true,
+    "criteria": {
+      "fidelity": {
+        "kappa": 0.0,
+        "ci95": [
+          -1.0,
+          1.0
+        ],
+        "agreement": 0.9,
+        "confusion": [
+          {
+            "judge": true,
+            "human": true,
+            "n": 9
+          },
+          {
+            "judge": true,
+            "human": false,
+            "n": 1
+          }
+        ],
+        "measurable": false
+      },
+      "coverage": {
+        "kappa": 0.0,
+        "ci95": [
+          -0.6198064213930023,
+          0.6198064213930023
+        ],
+        "agreement": 0.5,
+        "confusion": [
+          {
+            "judge": true,
+            "human": true,
+            "n": 5
+          },
+          {
+            "judge": false,
+            "human": true,
+            "n": 5
+          }
+        ],
+        "measurable": false
+      },
+      "length": {
+        "kappa": null,
+        "ci95": null,
+        "agreement": 1.0,
+        "confusion": [
+          {
+            "judge": false,
+            "human": false,
+            "n": 10
+          }
+        ],
+        "measurable": false
+      }
+    }
+  },
+  "summary": "pass rate 0 %"
+}
