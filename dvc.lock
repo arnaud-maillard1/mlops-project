@@ -3,10 +3,10 @@ stages:
   validate_judge:
     cmd: python -m eval.pipeline.validate_judge
     deps:
-    - path: datasets/v1/val.jsonl
+    - path: datasets/v2/val.jsonl
       hash: md5
-      md5: 1461cb091f985852f972355090e601ca
-      size: 109957
+      md5: 34e328b779f3ef8369492b0b06680986
+      size: 189585
     - path: eval/dataset/schema.py
       hash: md5
       md5: de23f76965edfedf89d4608703535081
@@ -51,19 +51,19 @@ stages:
     outs:
     - path: out/judge_validation.json
       hash: md5
-      md5: d5e2bd2a48e0e1f80961b2b0cae1dc2d
-      size: 1098
+      md5: 63e9a14a09ee7cf071089ef67259b104
+      size: 1411
     - path: out/validation_verdicts.jsonl
       hash: md5
-      md5: 99096053510ec55d464eb33e8506ead2
-      size: 18685
+      md5: a736d0ac165e6c25f430cbc3e49b1abe
+      size: 38887
   generate:
     cmd: python -m eval.pipeline.generate
     deps:
-    - path: datasets/v1/val.jsonl
+    - path: datasets/v2/val.jsonl
       hash: md5
-      md5: 1461cb091f985852f972355090e601ca
-      size: 109957
+      md5: 34e328b779f3ef8369492b0b06680986
+      size: 189585
     - path: eval/dataset/schema.py
       hash: md5
       md5: de23f76965edfedf89d4608703535081
@@ -98,15 +98,15 @@ stages:
     outs:
     - path: out/answers.jsonl
       hash: md5
-      md5: b98c8ba3ba3b2771168323f4ac23df1c
-      size: 7450
+      md5: 03fb7493acfd623eaaef2fa3866d5e13
+      size: 45947
   judge:
     cmd: python -m eval.pipeline.judge
     deps:
-    - path: datasets/v1/val.jsonl
+    - path: datasets/v2/val.jsonl
       hash: md5
-      md5: 1461cb091f985852f972355090e601ca
-      size: 109957
+      md5: 34e328b779f3ef8369492b0b06680986
+      size: 189585
     - path: eval/dataset/schema.py
       hash: md5
       md5: de23f76965edfedf89d4608703535081
@@ -125,12 +125,12 @@ stages:
       size: 300
     - path: out/answers.jsonl
       hash: md5
-      md5: b98c8ba3ba3b2771168323f4ac23df1c
-      size: 7450
+      md5: 03fb7493acfd623eaaef2fa3866d5e13
+      size: 45947
     - path: out/judge_validation.json
       hash: md5
-      md5: d5e2bd2a48e0e1f80961b2b0cae1dc2d
-      size: 1098
+      md5: 63e9a14a09ee7cf071089ef67259b104
+      size: 1411
     params:
       params.yaml:
         judge:
@@ -155,8 +155,8 @@ stages:
     outs:
     - path: out/verdicts.jsonl
       hash: md5
-      md5: 445c329059ae9ac1f19242aee4ed971a
-      size: 19496
+      md5: 6214c3ef721ab7496b6732cfb301510d
+      size: 39153
   score:
     cmd: python -m eval.pipeline.score
     deps:
@@ -166,10 +166,10 @@ stages:
       size: 1176
     - path: out/verdicts.jsonl
       hash: md5
-      md5: 445c329059ae9ac1f19242aee4ed971a
-      size: 19496
+      md5: 6214c3ef721ab7496b6732cfb301510d
+      size: 39153
     outs:
     - path: out/metrics.json
       hash: md5
-      md5: bee04cc4841a401660d837452732ed94
-      size: 272
+      md5: 05f8d3e47569115f01aa77f9d33721e5
+      size: 284

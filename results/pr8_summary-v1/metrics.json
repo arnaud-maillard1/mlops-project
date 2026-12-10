@@ -1,0 +1,104 @@
+{
+  "pipeline": {
+    "n": 16,
+    "pass_rate": 0.1875,
+    "invalid": 0,
+    "criteria": {
+      "fidelity": {
+        "pass_rate": 0.8125,
+        "invalid": 0
+      },
+      "coverage": {
+        "pass_rate": 0.8125,
+        "invalid": 0
+      },
+      "length": {
+        "pass_rate": 0.1875,
+        "invalid": 0
+      }
+    }
+  },
+  "judge_validation": {
+    "judge_version": "judge-v3",
+    "dataset_version": "v2",
+    "n": 16,
+    "kappa_min": 0.6,
+    "passed": true,
+    "criteria": {
+      "fidelity": {
+        "kappa": 0.6,
+        "ci95": [
+          0.08143274303134018,
+          1.0
+        ],
+        "agreement": 0.875,
+        "confusion": [
+          {
+            "judge": true,
+            "human": true,
+            "n": 12
+          },
+          {
+            "judge": true,
+            "human": false,
+            "n": 2
+          },
+          {
+            "judge": false,
+            "human": false,
+            "n": 2
+          }
+        ],
+        "measurable": true
+      },
+      "coverage": {
+        "kappa": 0.673469387755102,
+        "ci95": [
+          0.2501491779847675,
+          1.0
+        ],
+        "agreement": 0.875,
+        "confusion": [
+          {
+            "judge": true,
+            "human": true,
+            "n": 11
+          },
+          {
+            "judge": false,
+            "human": false,
+            "n": 3
+          },
+          {
+            "judge": false,
+            "human": true,
+            "n": 2
+          }
+        ],
+        "measurable": true
+      },
+      "length": {
+        "kappa": 1.0,
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "agreement": 1.0,
+        "confusion": [
+          {
+            "judge": false,
+            "human": false,
+            "n": 13
+          },
+          {
+            "judge": true,
+            "human": true,
+            "n": 3
+          }
+        ],
+        "measurable": true
+      }
+    }
+  },
+  "summary": "pass rate 19 %"
+}
