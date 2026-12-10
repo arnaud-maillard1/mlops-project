@@ -27,7 +27,7 @@
 //
 #let doc = (
   title: [MLOps project],
-  abbr: "Report abbr",
+  abbr: "Final report",
   subtitle: [Continuous evaluation of LLM configurations with an LLM-as-a-judge],
   url: "https://synd.hevs.io",
   logos: (

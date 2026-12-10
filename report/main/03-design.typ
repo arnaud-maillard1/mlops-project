@@ -4,13 +4,6 @@
 
 // Budget : environ 1,5 page.
 
-Here is the overview diagram :
-
-#figure(
-  drawio("/resources/img/mlops.drawio.svg", width: 100%),
-  caption: [Architecture: the MLOps stack added to the LLM service.],
-) <fig-architecture>
-
 == Improvement loop <sec-improvement-loop>
 
 // Hugo et tous. Les 8 étapes de la boucle : production, collecte, annotation, dataset,
@@ -27,7 +20,10 @@ Here is the overview diagram :
 // Comment la pile MLOps (Langfuse, LiteLLM, runner CI auto-hébergé) s'ajoute au service
 // LLM existant, et comment les composants interagissent.
 
-
+#figure(
+  drawio("/resources/img/mlops.drawio.svg", width: 100%),
+  caption: [Architecture: the MLOps stack added to the LLM service.],
+) <fig-architecture>
 
 == Main design choices <sec-design-choices>
 
