@@ -21,6 +21,25 @@
 // Tâche 4. Pour une configuration et un dataset : génération, jugement, contrôle de format,
 // métriques d'une version. Validation du juge contre les annotations humaines.
 
+#figure(
+  drawio("/resources/img/eval-pipeline.drawio.svg", width: 70%),
+  caption: [Evaluation pipeline. Its stages are declared in DVC, which reruns only those whose inputs changed.],
+) <fig-eval-pipeline>
+
+#figure(
+  table(
+    columns: (auto, 1fr, 1fr, 1fr, 1fr),
+    align: (left, center, center, center, center),
+    table.header([*Change in the PR*], [*Validate the judge*], [*Generate*], [*Judge + score*], [*Compare with vN*]),
+    [`generation` only], [reused], [✓], [✓], [✓],
+    [`judge`], [✓], [reused], [✓], [new baseline],
+    [`dataset`], [✓], [✓], [✓], [new baseline],
+    [Evaluation code], table.cell(colspan: 3)[stages whose code changed], [new baseline],
+    [`generation` + other], table.cell(colspan: 4)[refused: the PR must be split],
+  ),
+  caption: [Stages run depending on what a pull request changes.],
+) <tab-what-runs>
+
 == Continuous integration <sec-ci>
 
 // Tâche 2. Décider quoi évaluer à partir des changements de params.yaml, réutiliser les

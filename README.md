@@ -17,7 +17,7 @@ This repository adds an MLOps layer to the local LLM we are setting up for Hugo 
 
 The diagram below summarizes how the MLOps stack integrates with the LLM service: it shows all the technologies involved and how they interact.
 
-![Infrastructure](docs/assets/mlops.drawio.png)
+![Infrastructure](report/resources/img/mlops.drawio.svg)
 
 ## Repository structure
 
@@ -39,11 +39,11 @@ mlops-llm/
 ├── eval/                       # evaluation pipeline, run manually or by the CI runner
 ├── .github/workflows/          # CI: evaluation and report
 ├── docs/                       # project documentation
-│ ├── ci-cd.md                  # CI/CD design: evaluation runs, results storage
-│ └── assets/                   # diagrams and images
+│ └── ci-cd.md                  # CI/CD design: evaluation runs, results storage
 ├── datasets/                   # frozen dataset versions exported from Langfuse
 ├── results/                    # summary of each evaluation, one folder per PR
 └── report/                     # Typst report
+    └── resources/img/          # diagrams, shared with the docs
 ```
 
 - **`infra/service/`**: copy of Hugo and Arnaud's team's LLM service (vLLM, LiteLLM, Caddy), without secrets. It is never edited directly, only replaced by a new copy of the team's repository, and `UPSTREAM_COMMIT` records the copied version.
@@ -53,7 +53,7 @@ mlops-llm/
 - **`eval/`**: `dataset/` exports the annotated cases from Langfuse into frozen dataset versions, and `pipeline/` compares the production version with the candidate version and validates the judge against human annotations. The pipeline can be run manually or by the CI runner. Its stages are declared in `dvc.yaml`, so DVC only reruns the stages whose inputs changed.
 - **`.github/workflows/`**: CI workflows that run the evaluation pipeline on the server for each PR changing the configuration, and publish its report in the PR. Putting a configuration in production remains a manual step: merging the PR. See [`docs/ci-cd.md`](docs/ci-cd.md).
 - **`results/`**: summary of each evaluation (metrics, report, versions used), committed by the CI runner to the PR branch, in `results/pr<N>_<version>/`. It reaches `main` with the configuration when the PR is merged. The per-case answers and verdicts are committed in `out/`, next to `dvc.lock`.
-- **`docs/`**: project documentation (topic, design, setup and usage), with diagrams and images in `docs/assets/`.
+- **`docs/`**: project documentation (topic, design, setup and usage). The diagrams are in `report/resources/img/`, shared with the report (Typst only reads files inside `report/`); they are `.drawio.svg` files, editable in draw.io.
 - **`report/`**: the course report, written in Typst.
 
 ## Local Development

@@ -2,23 +2,9 @@
 
 Based on `params.yaml`, the production version and the candidate version answer the validation set, the LLM judge grades their answers, and the pipeline computes the comparison metrics. It can be run manually on the server or automatically by the CI runner (see `infra/mlops/runner/README.md`).
 
-```mermaid
-flowchart LR
-    DS["Frozen dataset"] -- "documents + requests" --> GEN
-    P["params.yaml"] -- "system prompt, temperature" --> GEN
-    P -- "judge prompt" --> JU
-    P -- "judge prompt" --> VJ
-    DS -- "annotated answers + human labels" --> VJ["Validate the judge<br/>(judge model)"]
-    VJ -- "kappa per criterion<br/>(below 0.6: stop)" --> R
-    GEN["Generate<br/>(evaluated model)"] -- "summaries" --> JU["Judge<br/>(judge model)"]
-    DS -- "documents + expected key points" --> JU
-    JU -- "per-case verdicts<br/>(fidelity, coverage, ...)" --> SC["Score"]
-    SC -- "pass rate" --> CMP["Compare"]
-    MAIN["Verdicts of main (vN)"] -- "vN verdicts" --> CMP
-    CMP -- "difference + p-value" --> R["Results"]
-```
+![Evaluation pipeline](../report/resources/img/eval-pipeline.drawio.svg)
 
-The stages and their dependencies are declared in `dvc.yaml`.
+The stages and their dependencies are declared in `dvc.yaml`. Not every stage runs each time: DVC reruns only those whose inputs changed (see the table in [`docs/ci-cd.md`](../docs/ci-cd.md#what-gets-run)). For instance, a change of `generation` reuses the judge validation already computed. The diagram is edited with draw.io (`report/resources/img/eval-pipeline.drawio.svg` contains the editable diagram) and is shared with the report, which can only read files in its own folder.
 
 The code is split in two packages:
 

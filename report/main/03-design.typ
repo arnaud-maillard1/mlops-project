@@ -8,16 +8,32 @@
 == Improvement loop <sec-improvement-loop>
 
 // Hugo et tous. Les 8 étapes de la boucle : production, collecte, annotation, dataset,
-// validation du juge, amélioration, évaluation, décision. Schéma de Hugo
-// (docs/assets/mlops.drawio.png), à reprendre ou à simplifier.
+// validation du juge, amélioration, évaluation, décision. Schéma de la boucle à faire
+// (le schéma de Hugo est maintenant celui de l'architecture, ci-dessous).
 
 == Architecture <sec-architecture>
 
 // Comment la pile MLOps (Langfuse, LiteLLM, runner CI auto-hébergé) s'ajoute au service
 // LLM existant, et comment les composants interagissent.
 
+#figure(
+  drawio("/resources/img/mlops.drawio.svg", width: 100%),
+  caption: [Architecture: the MLOps stack added to the existing LLM service.],
+) <fig-architecture>
+
 == Main design choices <sec-design-choices>
 
 // Choix principaux et leur justification, avec des renvois au @chap-llm-judge[Chapitre] :
 // critères binaires, façon de juger les réponses de vN et vN+1 (à confirmer),
 // test de significativité apparié, séparation entre le calcul (eval/) et l'orchestration (CI).
+
+Choix :
+- tout stocker dans Git parce que :
+  - c'est plus simple : il n'y a rien à configurer ni d'accès à donner ;
+  - tout le monde voit le détail de chaque cas, y compris les membres extérieurs ;
+  - rien ne se perd quand meduse s'éteint ou disparaît après le master.
+  - Autre ?
+Simplifications utilisées afin de garder un projet simple, mais qui ont un impact (on en est conscient):
+- le LLM juge et le LLM évalué sont les mêmes
+- le LLM juge retourne ses critères en JSON et ceci est fait en espérant qu'il retourne un JSON valide. Il faudrait forcer un JSON valide côté VLLM avec response_format
+- Autre ?

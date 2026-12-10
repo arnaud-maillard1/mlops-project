@@ -81,6 +81,19 @@
 #let date = datetime.today()
 
 //-------------------------------------
+// draw.io diagrams
+//
+// draw.io saves its SVGs with dark mode colours (CSS light-dark() and var()), which
+// Typst draws in black: keep the light colour. path: from the report folder, e.g.
+// "/resources/img/mlops.drawio.svg".
+#let drawio(path, ..args) = {
+  let svg = read(path)
+    .replace(regex("light-dark\(((?:[^,()]|\([^)]*\))+),(?:[^()]|\([^)]*\))*\)"), m => m.captures.at(0))
+    .replace(regex("var\(--[^,()]+,\s*((?:[^()]|\([^)]*\))+)\)"), m => m.captures.at(0))
+  image(bytes(svg), format: "svg", ..args)
+}
+
+//-------------------------------------
 // Settings
 //
 #let display = (
