@@ -65,7 +65,8 @@ judge:
 # A change of dataset gives a new baseline, without comparison.
 # v1: 29 cases (19 train, 10 val). In val, no criterion has 3 cases of each human value:
 # none is measurable, the judge is not validated on v1 (eval/pipeline/validate_judge.py).
-# v2: 45 cases (29 train, 16 val).
+# v2: 45 cases (29 train, 16 val). In val, every criterion has at least 3 cases of each
+# human value: the judge is validated on v2.
 dataset:
   version: v2 # folder datasets/<version>/ (train.jsonl, val.jsonl, meta.json), frozen once merged
-  sha256: 77d8c9f199263ef3baff8612eebef36e463adcc6556b6d5cf5cc3aeecb2e7497 # checked by the CI against the file
+  sha256: d0f7c3ba5595edb8d03659359baf6e47b7a43bae133ef4750d50fcd7744c2f5a # checked by the CI against the file
