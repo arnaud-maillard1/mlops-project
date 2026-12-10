@@ -46,7 +46,8 @@ def judge_summary(case: Case, summary: str, judge: dict) -> tuple[dict, str]:
         # the model often wraps the JSON in ```json fences: keep only the object
         answer = json.loads(raw[raw.find("{") : raw.rfind("}") + 1])
     except json.JSONDecodeError:
-        answer = {}
+        # an unescaped quote in a supporting quote breaks the JSON: read the verdicts alone
+        answer = {name: value == "true" for name, value in re.findall(r'"(\w+)"\s*:\s*(true|false)\b', raw)}
     return {criterion: answer.get(criterion) for criterion in case.labels}, raw
 
 
