@@ -3,7 +3,7 @@
   "changed": "dataset",
   "pr": 7,
   "candidate": {
-    "commit": "e57b1123b1d5d4111001b0e2df5c4d2bd700c40f",
+    "commit": "336299e27dcf5aac556c7f14be880743d5de3ef0",
     "version": "summary-v1"
   },
   "baseline": {
@@ -21,5 +21,5 @@
   },
   "upstream_commit": "6e9e7d8eba814ba2a5421f9c5ff17a1dcdb181aa",
   "seed": null,
-  "workflow_run": "https://github.com/arnaud-maillard1/mlops-project/actions/runs/48407992077"
+  "workflow_run": "https://github.com/arnaud-maillard1/mlops-project/actions/runs/48500888810"
 }

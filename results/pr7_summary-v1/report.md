@@ -7,13 +7,11 @@
 | | `summary-v1` |
 |---|---|
 | **All criteria** | 0 % |
-| `fidelity` | 90 % |
-| `coverage` | 60 % |
+| `fidelity` | 100 % |
+| `coverage` | 70 % |
 | `length` | 0 % |
 
 10 cases. New baseline: later generation changes are compared with it.
-
-1 case(s) with an unreadable verdict, counted as failures.
 
 ### Judge validation (`judge-v3`, kappa ≥ 0.6)
 
@@ -27,9 +25,9 @@
 
 | | |
 |---|---|
-| Candidate | `summary-v1` at `e57b112` |
+| Candidate | `summary-v1` at `336299e` |
 | Production (vN) | `summary-v1` at `d82f919` |
 | Served model | `cyankiwi/Qwen3.8-Flash-Next-AWQ-INT4` |
 | Dataset | `v1` |
 | Seed | not set |
-| Workflow run | [link](https://github.com/arnaud-maillard1/mlops-project/actions/runs/48407992077) |
+| Workflow run | [link](https://github.com/arnaud-maillard1/mlops-project/actions/runs/48500888810) |
