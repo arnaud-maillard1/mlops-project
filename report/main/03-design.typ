@@ -11,7 +11,7 @@
 // PR (même dataset, même juge) ; sur le côté, les étapes d'une nouvelle version du dataset.
 
 #figure(
-  drawio("/resources/img/improvement-loop.drawio.svg", width: 100%),
+  drawio("./resources/img/improvement-loop.drawio.svg", width: 100%),
   caption: [Improvement loop. The cycle in the centre runs for each pull request; the steps on the right only for a new dataset version.],
 ) <fig-improvement-loop>
 
@@ -21,7 +21,7 @@
 // LLM existant, et comment les composants interagissent.
 
 #figure(
-  drawio("/resources/img/mlops.drawio.svg", width: 100%),
+  drawio("./resources/img/mlops.drawio.svg", width: 100%),
   caption: [Architecture: the MLOps stack added to the LLM service.],
 ) <fig-architecture>
 

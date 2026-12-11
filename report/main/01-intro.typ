@@ -5,6 +5,8 @@
 }
 
 = Introduction <chap-intro>
+The usage of large language models is growing rapidly in many domains. However, due to their complexity and the lack of transparency, it is difficult to evaluate their performance and compare different configurations.\
+In this project, we present a prototype of a continuous monitoring system for an already existing local LLM service. The goal is to be able to monitor different metrics of the LLM service starting from the prompt traces. The chosen use case, summarization of documents, serves as a proof of concept to evaluate different prompts and configurations of the LLM service. An LLM-as-a-judge is used to evaluate the quality of the generated summaries and compare them to a baseline. The evaluation is done in a continuous integration pipeline that runs on every pull request to the main branch of the project repository.
 
 // Budget : environ 1 page pour tout le chapitre.
 // Contexte : le service LLM local de l'équipe (vLLM, LiteLLM, Open WebUI) et son usage pour

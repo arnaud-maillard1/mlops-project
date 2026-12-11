@@ -23,7 +23,7 @@
 On utilsie DVC pour pouvoir rerun uniquement ce qui est nécessaire et tous les résultats intermédiares, comme les summaries générés, le verdicts du juge, les metriques. Ensuite, la CI reprend ces résultats intermédiaires et métriques et les compare et fournit finalement un résultats qu'elle donne sous forme de de mardkwon en commataire de la PR.
 
 #figure(
-  drawio("/resources/img/eval-pipeline.drawio.svg", width: 70%),
+  drawio("./resources/img/eval-pipeline.drawio.svg", width: 70%),
   caption: [Evaluation pipeline. Its stages are declared in DVC, which reruns only those whose inputs changed.],
 ) <fig-eval-pipeline>
 
@@ -51,6 +51,6 @@ On utilsie DVC pour pouvoir rerun uniquement ce qui est nécessaire et tous les 
 // test de significativité apparié, runner sur les PR et à la demande, rapport dans la PR.
 
 #figure(
-  drawio("/resources/img/ci-workflow.drawio.svg", width: 100%),
+  drawio("./resources/img/ci-workflow.drawio.svg", width: 100%),
   caption: [CI workflow run on every pull request to `main`.],
 ) <fig-ci-workflow>
