@@ -1,18 +1,18 @@
 {
-  "n": 10,
-  "pass_rate": 0.0,
+  "n": 16,
+  "pass_rate": 0.1875,
   "invalid": 0,
   "criteria": {
     "fidelity": {
-      "pass_rate": 1.0,
+      "pass_rate": 0.8125,
       "invalid": 0
     },
     "coverage": {
-      "pass_rate": 0.7,
+      "pass_rate": 0.8125,
       "invalid": 0
     },
     "length": {
-      "pass_rate": 0.0,
+      "pass_rate": 0.1875,
       "invalid": 0
     }
   }
