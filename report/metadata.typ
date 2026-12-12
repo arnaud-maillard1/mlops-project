@@ -12,15 +12,6 @@
 // Optional generate titlepage image
 //
 #import "@preview/fractusist:0.3.2": *  // only for the generated images
-#let titlepage_logo = dragon-curve(
-  12,
-  step-size: 4,
-  stroke: stroke(
-    paint: gradient.radial(..color.map.rocket),
-    thickness: 1pt,
-    join: "round",
-  ),
-)
 
 //-------------------------------------
 // Metadata of the document
@@ -33,7 +24,7 @@
   logos: (
     tp_topleft: image("resources/img/hesso.png", height: 1.5cm),
     tp_topright: image("resources/img/mse-full.svg", height: 1.7cm),
-    tp_main: titlepage_logo, // Replace by your report title image
+    tp_main: image("resources/img/titlepage.jpg", width: 16.0cm), // Replace by your report title image
     header: image("resources/img/mse-full.svg", width: 5.0cm),
   ),
   authors: (

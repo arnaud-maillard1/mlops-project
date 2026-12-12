@@ -13,7 +13,7 @@
 // cas comparé à vN.
 
 #figure(
-  drawio("/resources/img/improvement-loop.drawio.svg", width: 100%),
+  drawio("./resources/img/improvement-loop.drawio.svg", width: 100%),
   caption: [Improvement loop. The cycle in the centre runs for each pull request; the steps on the right only for a new dataset version.],
 ) <fig-improvement-loop>
 
@@ -24,7 +24,7 @@
 // Pas de configuration ici (→ chapitre 4).
 
 #figure(
-  drawio("/resources/img/mlops.drawio.svg", width: 100%),
+  drawio("./resources/img/mlops.drawio.svg", width: 100%),
   caption: [Architecture: the MLOps stack added to the LLM service.],
 ) <fig-architecture>
 
