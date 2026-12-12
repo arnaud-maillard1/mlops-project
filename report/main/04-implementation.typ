@@ -24,7 +24,7 @@ The callback activation is optional and only enabled when the `compose.tracing.y
 - *Trace ID* of each request to link them to the annotated dataset and judge evaluation
 - Optional *tags* added to requests to identify those dedicated to judge/human evaluation or latency testing
 #figure(
-  drawio("./resources/img/tracing-architecture.drawio.svg", width: 80%),
+  drawio("./resources/img/tracing-architecture.drawio.svg", width: 70%),
   caption: [Tracing architecture. LiteLLM forwards telemetry to Langfuse via OTEL callback.],
 ) <fig-tracing-arch>
 
