@@ -6,9 +6,11 @@
 
 == Improvement loop <sec-improvement-loop>
 
-// Hugo et tous. Les 8 étapes de la boucle : production, collecte, annotation, dataset,
+// Les 8 étapes de la boucle : production, collecte, annotation, dataset,
 // validation du juge, amélioration, évaluation, décision. Au centre, la boucle de chaque
 // PR (même dataset, même juge) ; sur le côté, les étapes d'une nouvelle version du dataset.
+// L'amélioration d'une PR change le prompt ou les paramètres de génération : c'est le seul
+// cas comparé à vN.
 
 #figure(
   drawio("/resources/img/improvement-loop.drawio.svg", width: 100%),
@@ -17,8 +19,9 @@
 
 == Architecture <sec-architecture>
 
-// Comment la pile MLOps (Langfuse, LiteLLM, runner CI auto-hébergé) s'ajoute au service
-// LLM existant, et comment les composants interagissent.
+// Ce que la pile MLOps (Langfuse, pipeline d'évaluation, CI) ajoute au service LLM de
+// l'équipe, où chaque composant tourne et pourquoi ; le service reste seul après le projet.
+// Pas de configuration ici (→ chapitre 4).
 
 #figure(
   drawio("/resources/img/mlops.drawio.svg", width: 100%),
@@ -29,7 +32,8 @@
 
 // Choix principaux et leur justification, avec des renvois au @chap-llm-judge[Chapitre] :
 // critères binaires, façon de juger les réponses de vN et vN+1 (à confirmer),
-// test de significativité apparié, séparation entre le calcul (eval/) et l'orchestration (CI).
+// test de significativité apparié, séparation entre le calcul (eval/) et l'orchestration (CI),
+// DVC pour ne relancer que ce qui a changé.
 
 Choix :
 - tout stocker dans Git parce que :
