@@ -9,6 +9,24 @@
 // Tâche 1. Langfuse et callback LiteLLM, requêtes de synthèse tracées avec la version de
 // configuration, latence p50 et p95
 // avec 4 utilisateurs simulés.
+Building on the existing local LLM service, we implemented a request tracing mechanism based on Langfuse. Tracing is performed via a `langfuse_otel` callback integrated into LiteLLM, which allows Langfuse to collect information in OpenTelemetry format. The vendor provides an easily configurable `docker compose` file @langfuse-docker-compose to run the various services required for tracing:
+
+- *Langfuse* to visualize traces, metrics and annotate requests (web UI + REST API)
+- *PostgreSQL* to store Langfuse data (users, projects, traces, annotations)
+- *MinIO* for file or large prompt storage (not used in this project)
+- *Redis* for caching
+- *ClickHouse* for analytical trace storage (latency, request counts, etc.)
+
+The callback activation is optional and only enabled when the `compose.tracing.yaml` file from the `infra/mlops` folder is used. In this project, Langfuse traces the following data:
+
+- *P50 and P95 latency* of summarization requests with 4 simulated users
+- *Request content*: summarization prompts and generated summaries (including system prompts not displayed to the user)
+- *Trace ID* of each request to link them to the annotated dataset and judge evaluation
+- Optional *tags* added to requests to identify those dedicated to judge/human evaluation or latency testing
+#figure(
+  drawio("./resources/img/tracing-architecture.drawio.svg", width: 80%),
+  caption: [Tracing architecture. LiteLLM forwards telemetry to Langfuse via OTEL callback.],
+) <fig-tracing-arch>
 
 == Dataset <sec-dataset>
 
