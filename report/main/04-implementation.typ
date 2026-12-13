@@ -35,6 +35,32 @@ The callback activation is optional and only enabled when the `compose.tracing.y
 // sélection et annotation dans Langfuse, cas exclus à l'export et meta.json, choix de la
 // version à la main dans params.yaml. Déjà dit : export figé et contenu d'un cas (3.1), split (3.3).
 
+The use case is document summarisation: open-access technical documents (scientific articles, research briefs, datasheets, policy reports) summarised in a few sentences. The dataset is built from traces of real summarisation requests, annotated in Langfuse, then frozen as a versioned export.
+
+=== Documents and requests
+
+We selected 30 open-access documents, with varied topics and lengths. They were originally PDFs, converted to plain text (`.txt`) so they could be sent to the model, which only ever receives text (@sec-design-choices). They were then sent to the model by `eval/dataset/send_requests.py`, which calls LiteLLM with the `generation` settings of `params.yaml` and without the `eval` tag: the traces appear in Langfuse exactly like user traffic, so they can be annotated like any other request. Three different requests were used, to obtain summaries of varied lengths: "Summarize this document in a few sentences." (all 29 cases of v1, 29 of the 45 cases of v2), "Write a detailed summary of this document in 150 to 250 words." and "Summarize this document and explain its context and implications." (8 cases each in v2).
+
+=== Criteria and key points
+
+Quality is measured on criteria that can be verified against the document, not on style. Three binary criteria were defined, as Langfuse score configurations:
+
+- *Coverage*: the summary contains each key point expected from the document.
+- *Fidelity*: every fact, number and conclusion of the summary appears in the document, without distortion.
+- *Length*: the summary is between 150 and 250 words (the format criterion).
+
+For each document, the annotator also writes the *key points* — the ideas a good summary must contain, e.g. the objective, the main result and the main limitation of the paper — before reading the model's answer (4 or 5 in most of our cases, between 2 and 7 overall). Coverage is judged against these key points, not against what the judge considers important, which keeps the criterion objective (@sec-design-choices).
+
+=== Annotation in Langfuse
+
+The traces were added to an annotation queue ("MLOPS") in Langfuse. Each case was annotated by hand in the Langfuse UI: a true/false score per criterion, and the key points as a list in the comment of the coverage score. A subset of 15 cases was annotated by two annotators, to measure the inter-annotator agreement (@sec-results-o2).
+
+=== Frozen export and split
+
+`eval/dataset/export.py` reads the annotated queue through the Langfuse API and writes a frozen folder `datasets/<version>/`: a version is never overwritten, a new one gets a new name. Cases missing a label or key points are excluded and recorded with their reason in `meta.json`, together with the provenance, the split rule and the sha256 of `val.jsonl`. The train/validation split is stable: it depends only on the sha256 of the document text (30% in validation), so a document never changes side from one version to the next, and the judge is never validated on a document it was tuned on.
+
+Two versions were exported: v1 (29 cases: 19 train, 10 validation) and v2 (45 cases: 29 train, 16 validation), each time with one trace excluded for a missing `length` label. Using a version is a separate, manual decision: its name and the val hash are copied into `params.yaml`, and the CI refuses any change to an already frozen version.
+
 == Evaluation <sec-evaluation>
 
 A configuration is a single file, `params.yaml`, with a section per concern. `generation` holds the settings sent with each request (system prompt, temperature, reasoning, maximum length), `judge` holds the prompt and settings of the judge, `dataset` names the frozen dataset version (@sec-dataset), and `model` names the served model. Each stage of @fig-eval-pipeline reads only the section written in its box.
