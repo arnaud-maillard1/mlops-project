@@ -16,12 +16,13 @@ from pathlib import Path
 from eval.dataset.schema import Case, DatasetMeta, Excluded
 from eval.dataset.sources import FakeSource, LangfuseSource, Source
 
-SPLIT_RULE = '"val" if int(sha256(document_id), 16) % 100 < 30 else "train"'
+VAL_PERCENT = 30  # share of the documents in the validation set
+SPLIT_RULE = f'"val" if int(sha256(document_id), 16) % 100 < {VAL_PERCENT} else "train"'
 
 
 def split_of(document_id: str) -> str:
     """Stable split: depends only on the document, never on the export."""
-    return "val" if int(hashlib.sha256(document_id.encode()).hexdigest(), 16) % 100 < 30 else "train"
+    return "val" if int(hashlib.sha256(document_id.encode()).hexdigest(), 16) % 100 < VAL_PERCENT else "train"
 
 
 def export(source: Source, version: str, out: Path) -> DatasetMeta:
