@@ -93,9 +93,10 @@ DVC hashes the inputs of each stage and reruns only the stages whose inputs chan
 
 === Metrics <sec-metrics>
 
-The stages "Score" and "Validate the judge" of @fig-eval-pipeline compute 2 metrics.
+The stages "Score" and "Validate the judge" of @fig-eval-pipeline compute 3 metrics.
 
 - *Pass rate.* Share of the cases whose criteria the judge all marks as true, overall and per criterion. An unreadable verdict counts as a failure, since vLLM does not enforce the JSON format.
+- *Agreement.* Share of the cases where the judge and the human give the same label, per criterion ($p_o$ in the formula of @sec-judge-eval). It is reported next to Cohen's kappa, which corrects it for the agreement expected by chance.
 - *Cohen's kappa.* Agreement between the judge and the human labels per criterion, with its 95 % confidence interval (@sec-judge-eval). The judge is only used if it reaches 0.6 on each criterion that has at least 3 cases of each human value.
 
 == Continuous integration <sec-ci>
