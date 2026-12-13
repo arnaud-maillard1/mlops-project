@@ -100,12 +100,13 @@ The stages "Score" and "Validate the judge" of @fig-eval-pipeline compute 2 metr
 
 == Continuous integration <sec-ci>
 
-// Tâche 2. Suivre @fig-ci-workflow : job classify (décider à partir des changements de
-// params.yaml : comparaison avec vN, nouvelle baseline ou PR refusée), runner sur meduse,
-// verdicts de vN lus dans Git au commit de base, rapport en commentaire de la PR, merge humain.
-// Déjà dit : stages relancés par DVC et stockage dans out/ (4.3), choix de Git (3.3).
+GitHub Actions checks what changed in each pull request. A new system prompt or a change to the generation parameters triggers a comparison with the production version. Changes to the judge, dataset version or evaluation code require a new baseline. The workflow rejects pull requests that mix the two kinds of changes so we can measure the effect of the generation change alone.
 
-The CI then runs the comparison with vN (@fig-eval-pipeline, bottom frame). Both versions answer the same cases, so the comparison uses a paired test, McNemar's exact test @mcnemar1947note. It only counts the cases where the 2 versions disagree, and checks whether vN+1 wins them more often than chance would allow. The pass rate of each version, their difference and the p-value are reported overall and per criterion.
+The evaluation runs on a self-hosted runner with access to the local LLM service. Before running DVC, the runner checks that vLLM serves the model named in `params.yaml`.
+
+The workflow compares each new result with the stored production result for the same case (@fig-eval-pipeline). McNemar's exact test @mcnemar1947note uses only cases where one version passes and the other fails. It tests whether gains and losses are equally likely.
+
+The workflow posts a comment on the pull request and commits the results and `dvc.lock` to the branch. Once the pull request is merged, these results become the baseline for future comparisons.
 
 #figure(
   drawio("./resources/img/ci-workflow.drawio.svg", width: 100%),
