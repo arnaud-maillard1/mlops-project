@@ -90,7 +90,8 @@ stages:
           temperature:
           reasoning: on
           max_tokens:
-          system_prompt: ''
+          system_prompt: Write the summary in 150 to 250 words, whatever length 
+            the user asks for. Aim for about 200 words.
         model:
           name: cyankiwi/Qwen3.8-Flash-Next-AWQ-INT4
           revision: 07af8c4a56c0e3620ed70069916be044282654f9
@@ -98,8 +99,8 @@ stages:
     outs:
     - path: out/answers.jsonl
       hash: md5
-      md5: 03fb7493acfd623eaaef2fa3866d5e13
-      size: 45947
+      md5: 693146a62b99be3d45774969f2185a6e
+      size: 24471
   judge:
     cmd: python -m eval.pipeline.judge
     deps:
@@ -125,8 +126,8 @@ stages:
       size: 300
     - path: out/answers.jsonl
       hash: md5
-      md5: 03fb7493acfd623eaaef2fa3866d5e13
-      size: 45947
+      md5: 693146a62b99be3d45774969f2185a6e
+      size: 24471
     - path: out/judge_validation.json
       hash: md5
       md5: 63e9a14a09ee7cf071089ef67259b104
@@ -155,8 +156,8 @@ stages:
     outs:
     - path: out/verdicts.jsonl
       hash: md5
-      md5: 6214c3ef721ab7496b6732cfb301510d
-      size: 39153
+      md5: 2966f6051128d6fbd78894bbf026b290
+      size: 46984
   score:
     cmd: python -m eval.pipeline.score
     deps:
@@ -166,10 +167,10 @@ stages:
       size: 1176
     - path: out/verdicts.jsonl
       hash: md5
-      md5: 6214c3ef721ab7496b6732cfb301510d
-      size: 39153
+      md5: 2966f6051128d6fbd78894bbf026b290
+      size: 46984
     outs:
     - path: out/metrics.json
       hash: md5
-      md5: 05f8d3e47569115f01aa77f9d33721e5
-      size: 284
+      md5: c17a6dd0101ba833536b00b3c7d80a0d
+      size: 276
