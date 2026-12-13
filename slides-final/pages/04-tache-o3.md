@@ -17,39 +17,30 @@ h3 + p, h4 + p { margin-top: 0.25rem; }
 .rounded-lg > p:last-child { margin-bottom: 0.25rem; }
 </style>
 
-<div class="grid grid-cols-9 gap-6 mt-2">
+<div class="grid grid-cols-9 gap-6 mt-10">
 <div class="col-span-4 text-sm">
 
 <div class="px-3 py-2 rounded-lg bg-blue-50">
 
-#### Goal:
+#### Goal
 Compare the judge with the human annotations → **Cohen's κ**
 
 </div>
 
 <div v-click="1" class="px-3 py-2 mt-2 rounded-lg bg-blue-50">
 
-#### Our target:
+#### Our target
 **κ ≥ 0.6**
 
 </div>
 
 <div v-click="2" class="px-3 py-2 mt-2 rounded-lg bg-gray-50 border border-gray-200">
 
-#### One pipeline, 2 paths
+#### One pipeline implemented, 2 paths
 
 <div v-click="3" class="mt-1"><b class="text-orange-600">1. Validate the judge</b>: the judge grades the <i>annotated</i> answers → κ against the human labels</div>
 
 <div v-click="4" class="mt-2"><b class="text-orange-600">2. Generate → Judge → Score</b>: once validated, it grades the answers of a new configuration</div>
-</div>
-
-<div v-click="5" class="px-3 py-2 mt-2 rounded-lg bg-gray-50 border border-gray-200 text-sm">
-
-#### Tools
-
-Runs only what changed: <simple-icons-dvc class="inline text-[#945DD6]" /> DVC<br>
-Versioned results: <simple-icons-git class="inline text-[#F05032]" /> Git
-
 </div>
 
 </div>
@@ -81,7 +72,7 @@ Versioned results: <simple-icons-git class="inline text-[#F05032]" /> Git
 
 ---
 
-# The judge on a real case
+# Example: the judge on a real case
 
 <style>
 h4 + p, h4 + ol, h4 + table { margin-top: 0.25rem; }
@@ -133,7 +124,7 @@ Eawag, Swiss Federal Institute of Aquatic Science and Technology (2022). *Use of
 
 <div v-click="3" class="text-xs font-bold uppercase tracking-wide text-orange-600 mb-1">Verdict of the judge</div>
 
-<div v-click="3" class="px-3 py-2 rounded-lg bg-orange-50 border border-orange-200">
+<div v-click="3" class="relative px-3 py-2 rounded-lg bg-orange-50 border border-orange-200">
 
 #### Judge output (JSON)
 Formatted response asked by the judge prompt:
@@ -146,9 +137,12 @@ Formatted response asked by the judge prompt:
 "fidelity": true, "coverage": true, "length": false
 ```
 
+<!-- outline of the 3 labels, in pixels from the top left of the box -->
+<div v-click="4" class="absolute rounded-full border-2 border-orange-500 pointer-events-none" style="left: 12px; top: 156px; width: 338px; height: 22px"></div>
+
 </div>
 
-<div v-click="4" class="px-3 py-2 mt-2 rounded-lg bg-gray-50 border border-gray-200">
+<div v-click="5" class="px-3 py-2 mt-2 rounded-lg bg-gray-50 border border-gray-200">
 
 #### Judge vs human
 
@@ -164,8 +158,8 @@ Formatted response asked by the judge prompt:
 
 ---
 
-# Validating our judge on our dataset
-judge-v3, dataset v2, 16 validation cases
+# Result: validating our judge on our full dataset
+Dataset v2: 16 validation cases
 
 <style>
 h4 + p, h4 + table, h4 + ul, h4 + div { margin-top: 0.25rem; }
@@ -176,14 +170,14 @@ td, th { padding: 0.2rem 0.5rem !important; }
 <div class="grid grid-cols-9 gap-10 mt-2 text-sm">
 <div class="col-span-5">
 
-<div class="px-3 py-2 rounded-lg bg-blue-50">
+<div v-click="1" class="px-3 py-2 rounded-lg bg-blue-50">
 
 #### Judge vs human
 per criterion
 
 | Criterion | κ | 95 % CI | Agreement |
 |---|---|---|---|
-| Fidelity | **0.60** | \[0.08, 1.00\] | 88 % |
+| Fidelity | <b v-mark.circle.orange="2">0.60</b> | <span v-mark.circle.orange="4">\[0.08, 1.00\]</span> | 88 % |
 | Coverage | **0.67** | \[0.25, 1.00\] | 88 % |
 | Length | **1.00** | \[1.00, 1.00\] | 100 % |
 
@@ -198,8 +192,8 @@ per criterion
 
 | | Human ✅ | Human ❌ |
 |---|---|---|
-| Judge ✅ | 12 | **2** |
-| Judge ❌ | 0 | 2 |
+| Judge ✅ | 12 | <b v-mark.circle.orange="3">2</b> |
+| Judge ❌ | <span v-mark.circle.orange="3">0</span> | 2 |
 
 </div>
 
@@ -213,33 +207,26 @@ per criterion
 
 #### Lessons
 
-<div class="grid grid-cols-4 gap-3">
+<div class="grid grid-cols-3 gap-3">
 
 <div v-click="2" class="p-2 rounded-lg bg-white border border-orange-200">
 
-**Agreement ≠ κ**<br>
-88 % looks good, but κ = 0.60 once chance agreement is removed
+**Validated, but borderline**<br>
+Fidelity exactly at 0.60 → improvable
 
 </div>
 
 <div v-click="3" class="p-2 rounded-lg bg-white border border-orange-200">
 
-**Validated, but borderline**<br>
-κ ≥ 0.6 on every criterion, fidelity exactly at 0.60 → improvable
+**Too lenient?**<br>
+2 wrong accepts, 0 wrong rejects → same model as the generator
 
 </div>
 
 <div v-click="4" class="p-2 rounded-lg bg-white border border-orange-200">
 
-**Self-enhancement?**<br>
-2 false positives, 0 false negatives → too kind to its own answers (same model)
-
-</div>
-
-<div v-click="5" class="p-2 rounded-lg bg-white border border-orange-200">
-
 **Only 16 cases**<br>
-CI \[0.08, 1.00\] → passed, but barely proven
+Wide CI → passed, not proven
 
 </div>
 
