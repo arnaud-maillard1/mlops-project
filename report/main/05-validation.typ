@@ -35,6 +35,8 @@ The P95 latency represents the worst-case response time experienced by 95% of us
 
 *Target:* At least 60 cases, inter-annotator agreement κ ≥ 0.7.
 
+The dataset holds 45 cases (29 train, 16 validation), below the target of 60. Since 45 cases were enough to run the whole loop end to end, the team stopped there, as selecting and annotating documents takes a lot of time. With only 16 validation cases, the agreement measures have wide confidence intervals and only a large difference between 2 versions can be significant.
+
 A subset of 15 cases was double-annotated to measure inter-annotator agreement using Cohen's kappa.
 
 #figure(

@@ -60,7 +60,15 @@ We use DVC to rerun only the stages whose inputs changed, and to keep every inte
   caption: [Stages rerun by DVC depending on what a pull request changes.],
 ) <tab-dvc-reruns>
 
-=== Métriques utilisées
+=== Metrics <sec-metrics>
+
+The stages "Score" and "Validate the judge" of @fig-eval-pipeline compute 2 metrics.
+
+- *Pass rate.* Share of the cases whose criteria the judge all marks as true, overall and per criterion. An unreadable verdict counts as a failure.
+- *Cohen's kappa.* Agreement between the judge and the human labels per criterion, with its 95 % confidence interval (@sec-judge-eval). The judge is only used if it reaches 0.6 on each criterion that has at least 3 cases of each human value.
+
+// A parler ?
+// - JSON non forcé ?
 
 
 == Continuous integration <sec-ci>
@@ -71,7 +79,7 @@ We use DVC to rerun only the stages whose inputs changed, and to keep every inte
 // La CI (job classify) décide : comparaison avec vN, nouvelle baseline ou PR refusée ;
 // DVC décide seulement quels stages relancer.
 
-The CI then runs the comparison with vN (@fig-eval-pipeline, bottom frame).
+The CI then runs the comparison with vN (@fig-eval-pipeline, bottom frame). Both versions answer the same cases, so the comparison uses a paired test, McNemar's exact test @mcnemar1947note. It only counts the cases where the 2 versions disagree, and checks whether vN+1 wins them more often than chance would allow. The pass rate of each version, their difference and the p-value are reported overall and per criterion.
 
 #figure(
   drawio("./resources/img/ci-workflow.drawio.svg", width: 100%),

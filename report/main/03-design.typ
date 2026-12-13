@@ -14,7 +14,7 @@ This chapter describes the improvement loop of the LLM configuration for our use
 // L'amélioration d'une PR change le prompt ou les paramètres de génération : c'est le seul
 // cas comparé à vN.
 
-The goal is to improve the configuration of the LLM continuously, on evidence rather than intuition. @fig-improvement-loop shows the two loops that serve this goal.
+The goal is to improve the configuration of the LLM continuously, on evidence rather than intuition. @fig-improvement-loop shows the 2 loops that serve this goal.
 
 #figure(
   drawio("./resources/img/improvement-loop.drawio.svg", width: 100%),
@@ -31,7 +31,7 @@ The occasional loop builds the dataset, first at its creation, then each time it
 // l'équipe, où chaque composant tourne et pourquoi ; le service reste seul après le projet.
 // Pas de configuration ici (→ chapitre 4).
 
-@fig-architecture shows the two blocks of the system. The LLM service (Open WebUI, LiteLLM, vLLM, the model and its GPUs) and the MLOps stack were both set up during this project, but they are kept apart, because the team wants to keep the local LLM after the project, whereas the MLOps stack will be kept or not depending on its results.
+@fig-architecture shows the 2 blocks of the system. The LLM service (Open WebUI, LiteLLM, vLLM, the model and its GPUs) and the MLOps stack were both set up during this project, but they are kept apart, because the team wants to keep the local LLM after the project, whereas the MLOps stack will be kept or not depending on its results.
 
 #figure(
   drawio("./resources/img/mlops.drawio.svg", width: 100%),
@@ -52,13 +52,14 @@ The model, Langfuse and the evaluation runs stay on the team's GPU server, while
 // test de significativité apparié, séparation entre le calcul (eval/) et l'orchestration (CI),
 // DVC pour ne relancer que ce qui a changé.
 
-Choix :
-- tout stocker dans Git parce que :
-  - c'est plus simple : il n'y a rien à configurer ni d'accès à donner ;
-  - tout le monde voit le détail de chaque cas, y compris les membres extérieurs ;
-  - rien ne se perd quand meduse s'éteint ou disparaît après le master.
-  - Autre ?
-Simplifications utilisées afin de garder un projet simple, mais qui ont un impact (on en est conscient):
-- le LLM juge et le LLM évalué sont les mêmes
-- le LLM juge retourne ses critères en JSON et ceci est fait en espérant qu'il retourne un JSON valide. Il faudrait forcer un JSON valide côté VLLM avec response_format
-- Autre ?
+In addition to the loop and the architecture above, a few specific design choices were made.
+
+- *Human key points.* Coverage is judged against key points written by the annotator, not against what the judge considers important.
+- *Paired comparison.* Each answer is graded alone, and vN and vN+1 are then compared case by case with a paired significance test, since both answer the same cases.
+- *Stable split per document.* The split depends only on a hash of the document, so a case never moves between the train and the validation set from one dataset version to the next.
+- *Everything in Git.* The dataset and all the results take about 1 MB of text, so they are committed with the code, with no database or DVC remote to set up. Everyone can read every case, nothing is lost when the server is shut down, and the documents are open-access papers that can leave the server.
+
+The project relies on 2 simplifications to stay within its time frame.
+
+- *Same model for the judge.* The server serves a single model at a time, so the judge is the evaluated model itself, which exposes the evaluation to self-enhancement bias (@tab-calm-biases).
+- *Text instead of PDF.* The model always receives the document as text, never as a PDF, which keeps each case easy to version and export.
