@@ -17,17 +17,15 @@ In this project, we present a prototype of a continuous monitoring system for an
 
 The main goal is to build a reliable LLM judge, validated on a team-annotated dataset, that automatically grades the local LLM's summaries and compares two versions of its configuration. This goal is broken down into four SMART objectives:
 
-- *O1 – Traceability*: Trace every summary request with its configuration version using LiteLLM's built-in Langfuse callback. Target: 100% of requests traced, latency p50 and p95 measured with 4 simulated users.
+- *O1 - Traceability*: Trace every summary request with its configuration version using LiteLLM's built-in Langfuse callback. Target: 100% of requests traced, latency p50 and p95 measured with 4 simulated users.
 
-- *O2 – Annotated dataset*: Build a frozen train/validation dataset from selected Langfuse traces using Langfuse's annotation queues. Target: at least 60 cases with inter-annotator agreement κ ≥ 0.7.
+- *O2 - Annotated dataset*: Build a frozen train/validation dataset from selected Langfuse traces using Langfuse's annotation queues. Target: at least 60 cases with inter-annotator agreement κ ≥ 0.7.
 
-- *O3 – Reliable judge*: Develop a judge that agrees with human labels on fidelity, coverage, and format using binary, verifiable criteria. Target: Cohen's κ ≥ 0.6 on each criterion on held-out data.
+- *O3 - Reliable judge*: Develop a judge that agrees with human labels on fidelity, coverage, and format using binary, verifiable criteria. Target: Cohen's κ ≥ 0.6 on each criterion on held-out data.
 
-- *O4 – Automated comparison*: Compare version N+1 with version N on the validation set under identical conditions using a self-hosted CI runner. Target: pass-rate gap and statistical significance reported.
+- *O4 - Automated comparison*: Compare version N+1 with version N on the validation set under identical conditions using a self-hosted CI runner. Target: pass-rate gap and statistical significance reported.
 
 == Scope <sec-scope>
 
 In this project, we focus our attention on the summarization of documents using three criteria: fidelity, coverage and summary length. The evaluation is done using binary criteria (True/False).
 The implementation is designed to easily adapt some basic parameters of the LLM service, such as the system prompt, the temperature and the maximum number of tokens for evaluation. However, the evaluation is not designed to compare different LLM services or to evaluate other use cases.
-
-#pagebreak()
