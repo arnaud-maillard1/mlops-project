@@ -91,7 +91,11 @@ stages:
           reasoning: on
           max_tokens:
           system_prompt: Write the summary in 150 to 250 words, whatever length 
-            the user asks for. Aim for about 200 words.
+            the user asks for. Aim for about 200 words. Start by saying what the
+            document is and who published it, then cover its main points. Use 
+            only information stated in the document. If the user asks for 
+            context or implications, give only what the document itself says 
+            about them, without outside knowledge or separate sections.
         model:
           name: cyankiwi/Qwen3.8-Flash-Next-AWQ-INT4
           revision: 07af8c4a56c0e3620ed70069916be044282654f9
@@ -99,8 +103,8 @@ stages:
     outs:
     - path: out/answers.jsonl
       hash: md5
-      md5: 693146a62b99be3d45774969f2185a6e
-      size: 24471
+      md5: 3d24c2c43d04c6ae6faf3e252d7c0d40
+      size: 24014
   judge:
     cmd: python -m eval.pipeline.judge
     deps:
@@ -126,8 +130,8 @@ stages:
       size: 300
     - path: out/answers.jsonl
       hash: md5
-      md5: 693146a62b99be3d45774969f2185a6e
-      size: 24471
+      md5: 3d24c2c43d04c6ae6faf3e252d7c0d40
+      size: 24014
     - path: out/judge_validation.json
       hash: md5
       md5: 63e9a14a09ee7cf071089ef67259b104
@@ -156,8 +160,8 @@ stages:
     outs:
     - path: out/verdicts.jsonl
       hash: md5
-      md5: 2966f6051128d6fbd78894bbf026b290
-      size: 46984
+      md5: 65b94e7eb68ba478f472a6212a86a747
+      size: 48033
   score:
     cmd: python -m eval.pipeline.score
     deps:
@@ -167,10 +171,10 @@ stages:
       size: 1176
     - path: out/verdicts.jsonl
       hash: md5
-      md5: 2966f6051128d6fbd78894bbf026b290
-      size: 46984
+      md5: 65b94e7eb68ba478f472a6212a86a747
+      size: 48033
     outs:
     - path: out/metrics.json
       hash: md5
-      md5: c17a6dd0101ba833536b00b3c7d80a0d
-      size: 276
+      md5: 73d49e715bc3d6689438dedf892b523f
+      size: 272
