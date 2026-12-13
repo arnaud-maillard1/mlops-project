@@ -1,7 +1,7 @@
 # Configuration in production.
 # Every change to this file goes through a pull request and triggers the evaluation (docs/ci-cd.md).
 
-version: summary-v1 # name of this configuration, reported in the results
+version: summary-v2 # name of this configuration, reported in the results
 
 # Not applied to the service: describes the model vLLM must serve.
 # CI checks the name against vLLM before an evaluation (see docs/ci-cd.md).
@@ -20,7 +20,9 @@ generation:
   temperature: null
   reasoning: on
   max_tokens: null
-  system_prompt: "" # an empty system prompt is not sent
+  # v2 fixes the length only: v1 answers were too short ("a few sentences") or far too long
+  # ("context and implications") on the train set. Copied by hand into Open WebUI once merged.
+  system_prompt: "Write the summary in 150 to 250 words, whatever length the user asks for. Aim for about 200 words."
 
 judge:
   # Criteria named as the Langfuse score configs (lowercased); only those in the labels of a
