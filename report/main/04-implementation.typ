@@ -59,7 +59,7 @@ The traces were added to an annotation queue ("MLOPS") in Langfuse. Each case wa
 
 `eval/dataset/export.py` reads the annotated queue through the Langfuse API and writes a frozen folder `datasets/<version>/`: a version is never overwritten, a new one gets a new name. Cases missing a label or key points are excluded and recorded with their reason in `meta.json`, together with the provenance, the split rule and the sha256 of `val.jsonl`. The train/validation split is stable: it depends only on the sha256 of the document text (30% in validation), so a document never changes side from one version to the next, and the judge is never validated on a document it was tuned on.
 
-Two versions were exported: v1 (29 cases: 19 train, 10 validation) and v2 (45 cases: 29 train, 16 validation), each time with one trace excluded for a missing `length` label. Using a version is a separate, manual decision: its name and the val hash are copied into `params.yaml`, and the CI refuses any change to an already frozen version.
+Two versions were exported: v1 (29 cases: 19 train, 10 validation) and v2 (45 cases: 29 train, 16 validation), each time with one trace excluded for a missing `length` label. Using a version is a separate, manual decision: its name and the val hash are copied into `params.yaml`, and the CI checks that hash before each run.
 
 == Evaluation <sec-evaluation>
 
@@ -101,12 +101,13 @@ The stages "Score" and "Validate the judge" of @fig-eval-pipeline compute 3 metr
 
 == Continuous integration <sec-ci>
 
-// Tâche 2. Suivre @fig-ci-workflow : job classify (décider à partir des changements de
-// params.yaml : comparaison avec vN, nouvelle baseline ou PR refusée), runner sur meduse,
-// verdicts de vN lus dans Git au commit de base, rapport en commentaire de la PR, merge humain.
-// Déjà dit : stages relancés par DVC et stockage dans out/ (4.3), choix de Git (3.3).
+GitHub Actions checks what changed in each pull request (@fig-ci-workflow). A new system prompt or a change to the generation parameters triggers a comparison with the production version. Changes to the judge, dataset version or evaluation code require a new baseline. The workflow rejects pull requests that mix the two kinds of changes so we can measure the effect of the generation change alone.
 
-The CI then runs the comparison with vN (@fig-eval-pipeline, bottom frame). Both versions answer the same cases, so the comparison uses a paired test, McNemar's exact test @mcnemar1947note. It only counts the cases where the 2 versions disagree, and checks whether vN+1 wins them more often than chance would allow. The pass rate of each version, their difference and the p-value are reported overall and per criterion.
+The evaluation runs on a self-hosted runner on the GPU server, under a user without administrator rights. There is a single runner, so only one evaluation uses the GPUs at a time. Before running DVC, the runner checks that vLLM serves the model named in `params.yaml`. It also checks the hash of the validation set. The run stops before judging if the judge fails its validation (@sec-metrics).
+
+The workflow compares each new result with the stored production result for the same case (@fig-eval-pipeline). McNemar's exact test @mcnemar1947note uses only cases where one version passes and the other fails. It tests whether gains and losses are equally likely.
+
+The workflow posts a comment on the pull request and commits the results and `dvc.lock` to the branch. The folder `results/pr<N>_<version>/` holds the metrics and the report. It also holds a manifest that records the commits, the served model and the workflow run. Pull requests are squash-merged, so the configuration and the results that justify it land in the same commit on `main`. These results then become the baseline for future comparisons. The repository file `docs/ci-cd.md` gives the full details.
 
 #figure(
   drawio("./resources/img/ci-workflow.drawio.svg", width: 100%),

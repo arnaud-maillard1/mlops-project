@@ -60,5 +60,33 @@ Fidelity and length exceed the κ ≥ 0.7 threshold, while coverage (κ = 0.63) 
 
 == Automated comparison (O4) <sec-results-o4>
 
-// Comparaison de vN+1 avec vN par le runner CI : écart de taux de réussite et
-// significativité.
+*Target:* Use a self-hosted CI runner to compare two versions under the same conditions. Report the difference in pass rates and its statistical significance.
+
+We tested two system prompts in separate pull requests. We used only the training set to write each prompt. We considered a version significantly better if its overall pass rate increased and McNemar's test (@sec-ci) gave $p < 0.05$.
+
+*summary-v2.* The original version (summary-v1) had no system prompt. Annotators found that 25 of its 29 training summaries were too short or too long. Requests for "a few sentences" led to short answers. Requests for context and implications often led to long answers with several sections.
+
+The new prompt asked for 150 to 250 words regardless of the length requested by the user. The overall validation pass rate rose from 19% to 88%. The new version gained 11 cases and lost none ($p = 0.001$). We merged the pull request and put summary-v2 into production.
+
+*summary-v3.* The training set contained only answers from summary-v1. We therefore ran summary-v2 manually on the same 29 cases. The judge marked 24 as passing all criteria. Some answers added outside information when asked for context and implications. One exceeded the word limit. Others omitted the document type or publisher.
+
+We revised the prompt to address these errors. On the validation set, summary-v3 passed all 16 cases compared with 14 for summary-v2. The gain of 2 cases was not significant ($p = 0.5$). We closed the pull request without merging it.
+
+#figure(
+  table(
+    columns: (auto, auto, auto, auto, auto, auto),
+    align: (left, center, center, center, center, center),
+    table.header([*Criterion*], [*v1*], [*v2*], [*p (v2 vs v1)*], [*v3*], [*p (v3 vs v2)*]),
+    [All criteria], [19%], [88%], [0.001], [100%], [0.500],
+    [Fidelity], [81%], [88%], [1.000], [100%], [0.500],
+    [Coverage], [81%], [100%], [0.250], [100%], [1.000],
+    [Length], [19%], [100%], [< 0.001], [100%], [1.000],
+  ),
+  caption: [Pass rates on 16 validation cases and two-sided p-values from McNemar's exact test.],
+) <tab-o4-comparison>
+
+Most of the gain from summary-v1 to summary-v2 came from meeting the word limit (@tab-o4-comparison). Only 3 of the 16 original summaries met it. All 16 met it with summary-v2, though 2 failed the fidelity check. Neither fidelity nor coverage improved significantly.
+
+The small validation set limited what we could learn from summary-v3. With summary-v2 already passing 14 of 16 cases, even a perfect version could gain only 2. McNemar's exact test requires at least 6 gains with no losses to reach $p < 0.05$. We need more validation cases to detect smaller improvements.
+
+*Status: Achieved.* For both pull requests, the CI runner reported the change in pass rate and its p-value overall and for each criterion.
