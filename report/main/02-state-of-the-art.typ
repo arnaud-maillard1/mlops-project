@@ -7,8 +7,6 @@
 
 == Motivation <sec-why-judge>
 
-// Arnaud.
-
 Initially, chat assistants based on large language models (LLMs) are aligned with human preferences, and users strongly prefer them over the base models they come from. Classical benchmarks such as MMLU and HELM nevertheless fail to capture this difference, because they measure core capabilities, such as answering multiple-choice questions, rather than alignment with human preferences on open-ended tasks @zheng2023judging.
 
 The paper that first studied LLM-as-a-judge systematically starts by proposing two benchmarks based on human votes @zheng2023judging. MT-Bench asks open-ended questions over multiple dialogue turns. Chatbot Arena hosts anonymous battles between two assistants, where the user votes for the response they prefer.
@@ -16,8 +14,6 @@ The paper that first studied LLM-as-a-judge systematically starts by proposing t
 Human evaluation, however, remains slow and expensive @zheng2023judging. Automatic metrics such as BLEU and ROUGE (techniques that compare a generated text with a reference text based on the words they share) scale well, but fail to capture deeper nuances. LLM-as-a-judge delegates the evaluation to another LLM to combine the strengths of both approaches @gu2024survey. Strong LLM judges can match human preferences well. LLM-as-a-judge is also scalable, since it reduces human involvement, and explainable, since the judge provides an explanation with its score @zheng2023judging. Its reliability, however, remains a major challenge (see @sec-strengths-limits).
 
 == Basic workflow <sec-judge-workflow>
-
-// Arnaud.
 
 An LLM judge is an LLM that evaluates an output against predefined criteria @gu2024survey. @fig-judge-workflow summarizes how it works, described below from left to right.
 

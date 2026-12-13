@@ -31,30 +31,35 @@ The callback activation is optional and only enabled when the `compose.tracing.y
 
 == Dataset <sec-dataset>
 
-// Tâche 3. Choix des critères binaires, requêtes de synthèse sur des articles publics,
-// sélection et annotation dans Langfuse, export figé des versions train et val.
+// Tâche 3. Critères binaires et leur définition, requêtes de synthèse sur des articles publics,
+// sélection et annotation dans Langfuse, cas exclus à l'export et meta.json, choix de la
+// version à la main dans params.yaml. Déjà dit : export figé et contenu d'un cas (3.1), split (3.3).
 
 == Evaluation <sec-evaluation>
 
-// Tâche 4. Pour une configuration et un dataset : génération, jugement, contrôle de format,
-// métriques d'une version. Validation du juge contre les annotations humaines.
-// Stages déclarés dans dvc.yaml, sorties dans out/ (versionnées dans Git).
-
-We use DVC to rerun only the stages whose inputs changed, and to keep every intermediate result: the generated summaries, the judge's verdicts and the metrics. On every pull request, the CI then compares these results with those of the production version (vN) and posts the outcome as a Markdown comment (@sec-ci).
+A configuration is a single file, `params.yaml`, with a section per concern. `generation` holds the settings sent with each request (system prompt, temperature, reasoning, maximum length), `judge` holds the prompt and settings of the judge, `dataset` names the frozen dataset version (@sec-dataset), and `model` names the served model. Each stage of @fig-eval-pipeline reads only the section written in its box.
 
 #figure(
   drawio("./resources/img/eval-pipeline.drawio.svg", width: 70%),
   caption: [Evaluation pipeline. Its stages are declared in DVC, which reruns only those whose inputs changed.],
 ) <fig-eval-pipeline>
 
+The pipeline only reads the validation set, and the arrows of @fig-eval-pipeline show which fields of a case each stage uses.
+
+- *Generate* sends the request followed by the document, as a user does in the chat, with the system prompt and the parameters of `generation`.
+- *Judge* grades each summary in a single call and answers in JSON with a boolean per criterion. For fidelity, it must quote the passage of the document behind each statement. For length, the code counts the words and gives the count to the judge, since an LLM counts words poorly.
+- *Validate the judge* has the judge grade the annotated answers instead of the generated ones, and compares its verdicts with the human labels. It therefore does not depend on `generation`.
+
+DVC hashes the inputs of each stage and reruns only the stages whose inputs changed (@tab-dvc-reruns). Every output is committed to Git in `out/` with `dvc.lock`, so each summary and verdict of each run stays readable. On every pull request, the CI then compares the verdicts with those of the production version (@sec-ci).
+
 #figure(
   table(
     columns: (auto, 1fr, 1fr, 1fr),
     align: (left, center, center, center),
     table.header([*Change in the PR*], [*Validate the judge*], [*Generate*], [*Judge + score*]),
-    [`generation`], [reused], [✓], [✓],
-    [`judge`], [✓], [reused], [✓],
-    [`dataset`], [✓], [✓], [✓],
+    [`generation`], [reused], [rerun], [rerun],
+    [`judge`], [rerun], [reused], [rerun],
+    [`dataset`], [rerun], [rerun], [rerun],
     [Evaluation code], table.cell(colspan: 3)[stages whose code changed],
   ),
   caption: [Stages rerun by DVC depending on what a pull request changes.],
@@ -64,20 +69,15 @@ We use DVC to rerun only the stages whose inputs changed, and to keep every inte
 
 The stages "Score" and "Validate the judge" of @fig-eval-pipeline compute 2 metrics.
 
-- *Pass rate.* Share of the cases whose criteria the judge all marks as true, overall and per criterion. An unreadable verdict counts as a failure.
+- *Pass rate.* Share of the cases whose criteria the judge all marks as true, overall and per criterion. An unreadable verdict counts as a failure, since vLLM does not enforce the JSON format.
 - *Cohen's kappa.* Agreement between the judge and the human labels per criterion, with its 95 % confidence interval (@sec-judge-eval). The judge is only used if it reaches 0.6 on each criterion that has at least 3 cases of each human value.
-
-// A parler ?
-// - JSON non forcé ?
-
 
 == Continuous integration <sec-ci>
 
-// Tâche 2. Décider quoi évaluer à partir des changements de params.yaml, réutiliser les
-// résultats de vN dans des conditions identiques, stockage versionné des évaluations,
-// test de significativité apparié, runner sur les PR et à la demande, rapport dans la PR.
-// La CI (job classify) décide : comparaison avec vN, nouvelle baseline ou PR refusée ;
-// DVC décide seulement quels stages relancer.
+// Tâche 2. Suivre @fig-ci-workflow : job classify (décider à partir des changements de
+// params.yaml : comparaison avec vN, nouvelle baseline ou PR refusée), runner sur meduse,
+// verdicts de vN lus dans Git au commit de base, rapport en commentaire de la PR, merge humain.
+// Déjà dit : stages relancés par DVC et stockage dans out/ (4.3), choix de Git (3.3).
 
 The CI then runs the comparison with vN (@fig-eval-pipeline, bottom frame). Both versions answer the same cases, so the comparison uses a paired test, McNemar's exact test @mcnemar1947note. It only counts the cases where the 2 versions disagree, and checks whether vN+1 wins them more often than chance would allow. The pass rate of each version, their difference and the p-value are reported overall and per criterion.
 
