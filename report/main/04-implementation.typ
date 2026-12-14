@@ -33,7 +33,7 @@ Building on the existing local LLM service, we implemented a request tracing mec
 
 === Documents and requests
 
-We selected 30 open-access documents (scientific articles, research briefs, datasheets, policy reports), with varied topics and lengths. They were originally PDFs, converted to plain text (`.txt`) so they could be sent to the model, which only ever receives text. They were then sent to the model by `eval/dataset/send_requests.py`, which calls LiteLLM with the `generation` settings of `params.yaml` and without the `eval` tag: the traces appear in Langfuse exactly like user traffic, so they can be annotated like any other request. Three different requests were used, to obtain summaries of varied lengths: "Summarize this document in a few sentences.", "Write a detailed summary of this document in 150 to 250 words." and "Summarize this document and explain its context and implications." Some documents were sent with several of these requests, so the dataset holds more cases than documents.
+We selected 30 open-access documents (scientific articles, research briefs, datasheets, policy reports), with varied topics and lengths (see @sec-design-choices). Three different requests were used, to obtain summaries of varied lengths: "Summarize this document in a few sentences.", "Write a detailed summary of this document in 150 to 250 words." and "Summarize this document and explain its context and implications." Some documents were sent with several of these requests, so the dataset holds more cases than documents.
 
 === Criteria and key points
 
