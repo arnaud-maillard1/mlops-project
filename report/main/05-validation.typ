@@ -26,7 +26,8 @@ The tracing infrastructure was validated with a load test sending 4 × 10 = 40 c
 The P95 latency represents the worst-case response time experienced by 95% of users. The gap between P50 and P95 indicates the variability under concurrent load. With only 40 samples, the confidence interval on these percentiles is relatively wide; a larger load test would be needed for production capacity planning.
 
 #figure(
-  image("../resources/img/langfuse-capture.png", width: 100%),caption: [Example trace in the Langfuse interface showing request details, latency, and metadata.],
+  image("../resources/img/langfuse-capture.png", width: 100%),
+  caption: [Example trace in the Langfuse interface showing request details, latency, and metadata.],
 ) <fig-langfuse-trace>
 
 *Status: Achieved.* The tracing pipeline captures all requests with their configuration version and enables latency measurement under load.
@@ -55,8 +56,42 @@ Fidelity and length exceed the κ ≥ 0.7 threshold, while coverage (κ = 0.63) 
 
 == Reliable evaluation (O3) <sec-results-o3>
 
-// Accord du juge avec les annotations humaines, critère par critère, avec intervalle
-// de confiance.
+*Target:* Cohen's κ ≥ 0.6 on each criterion, on the validation set.
+
+The CI validated the judge on 2 dataset versions (@sec-dataset). On v1 (10 validation cases), no criterion had at least 3 cases of each human value, the minimum set in @sec-metrics, so the agreement could not be measured and the judge was not validated. On v2 (16 validation cases), the judge (version `judge-v3` in `params.yaml`) reaches the target on the 3 criteria (@tab-o3-kappa).
+
+#figure(
+  table(
+    columns: (auto, auto, auto, auto),
+    align: (left, center, center, center),
+    table.header([*Criterion*], [*κ*], [*95% CI*], [*Agreement*]),
+    [Fidelity], [0.60], [\[0.08, 1.00\]], [88%],
+    [Coverage], [0.67], [\[0.25, 1.00\]], [88%],
+    [Length], [1.00], [\[1.00, 1.00\]], [100%],
+  ),
+  caption: [Agreement of the judge with the human labels on the 16 validation cases of dataset v2.],
+) <tab-o3-kappa>
+
+With 16 cases, the confidence intervals are wide. The true kappa of fidelity may lie anywhere between 0.08 and 1.00, so the target is met by the measured value, not proven.
+
+#figure(
+  table(
+    columns: (auto, auto, auto),
+    align: (left, center, center),
+    table.header([], [*Human true*], [*Human false*]),
+    [*Judge true*], [12], [2],
+    [*Judge false*], [0], [2],
+  ),
+  caption: [Fidelity labels of the judge and of the humans on the 16 validation cases of dataset v2.],
+) <tab-o3-confusion>
+
+The raw agreement shows why kappa is needed. On fidelity, the judge and the humans agree on 14 of the 16 cases (88%), but the humans mark 12 of the 16 summaries as faithful (75%, @tab-o3-confusion). A judge that always answers true would therefore already reach 75%. Kappa removes this part due to chance and gives 0.60.
+
+The errors of the judge all go in the same direction. On fidelity, it accepts 2 summaries that the humans rejected and never rejects a summary that they accepted (@tab-o3-confusion). This leniency is consistent with self-enhancement bias (@tab-calm-biases), since the judge is the model that wrote the summaries (@sec-design-choices). With 2 cases, it remains an observation rather than a measured bias.
+
+On coverage, the judge agrees with the humans about as much as the 2 annotators agree with each other, with a kappa of 0.67 against 0.63 (@tab-o2-kappa). The agreement between annotators is a ceiling for the judge, which cannot do much better without more precise rules for writing the key points.
+
+*Status: Achieved, by a small margin.* The judge reaches κ ≥ 0.6 on each criterion, but on 16 cases only, and fidelity is exactly at the threshold.
 
 == Automated comparison (O4) <sec-results-o4>
 

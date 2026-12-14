@@ -97,7 +97,9 @@ The stages "Score" and "Validate the judge" of @fig-eval-pipeline compute 3 metr
 
 - *Pass rate.* Share of the cases whose criteria the judge all marks as true, overall and per criterion. An unreadable verdict counts as a failure, since vLLM does not enforce the JSON format.
 - *Agreement.* Share of the cases where the judge and the human give the same label, per criterion ($p_o$ in the formula of @sec-judge-eval). It is reported next to Cohen's kappa, which corrects it for the agreement expected by chance.
-- *Cohen's kappa.* Agreement between the judge and the human labels per criterion, with its 95 % confidence interval (@sec-judge-eval). The judge is only used if it reaches 0.6 on each criterion that has at least 3 cases of each human value.
+- *Cohen's kappa.* Agreement between the judge and the human labels per criterion (@sec-judge-eval). The judge is only used if it reaches 0.6 on each criterion that has at least 3 cases of each human value. Kappa is reported with its 95 % confidence interval, computed as in @mchugh2012kappa
+  $ kappa plus.minus 1.96 dot sqrt((p_o (1 - p_o)) / n) / (1 - p_e) $
+  where $n$ is the number of cases and 1.96 is the value that covers 95 % of a normal distribution. The interval is clipped to $[-1, 1]$, the range of kappa.
 
 == Continuous integration <sec-ci>
 
