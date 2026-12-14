@@ -41,7 +41,7 @@ The judge can also justify its verdict @zheng2023judging.
 
 Judges evaluate along families of criteria rather than a single score: usefulness, relevance, accuracy or fidelity, safety, and overall quality @gu2024survey @li2024generation. Each criterion must be formulated precisely in the judge's prompt, either as a definition with a rubric (anchored scale descriptions) or as a checklist of yes/no questions @li2024generation. Binary checklists are the simplest to verify and make the agreement between raters measurable with Cohen's kappa (@sec-judge-eval), which is why we chose them.
 
-In our use case, document summarisation, the criteria are binary and verifiable against the document itself: *coverage* (the summary contains every key point written by the annotator), *fidelity* (every statement of the summary is supported by a passage of the document, nothing invented or hallucinated), and *length* (150 to 250 words). The key points are written before reading the summary, which keeps coverage objective (@sec-dataset).
+In our use case, document summarisation, the criteria are binary and verifiable against the document itself: *coverage* (the summary contains every key point written by the annotator), *fidelity* (every statement of the summary is supported by a passage of the document, nothing invented or hallucinated), and *length* (150 to 250 words). The key points are written before reading the summary, which keeps coverage objective.
 
 == Strengths and limits <sec-strengths-limits>
 
@@ -50,6 +50,7 @@ In our use case, document summarisation, the criteria are binary and verifiable 
 Compared to human evaluation, an LLM judge is fast, cheap and scalable, and it can justify its verdict @gu2024survey. But it is also biased: it favors answers at certain positions, longer answers, and its own outputs (self-enhancement) @ye2024calm @zheng2023judging. Common mitigations are to swap the positions of the answers, add few-shot examples of good judgments, or ask for a chain of reasoning before the verdict @gu2024survey.
 
 In our project the judge is the same local model as the one being evaluated, so self-enhancement bias is expected. Since the server serves a single model at a time, we cannot remove the bias by using a different judge; instead we measure it: the judge is validated against human labels with Cohen's kappa, which we present in the next section, and is only used if it agrees with them.
+
 Also, we did not set up any particular guidelines for the human annotators to define the key points of the summaries, which may have led to some inconsistencies in the dataset. This is a limitation of our evaluation, since the judge is only as good as the human labels it is validated against.
 
 == Evaluating a judge (meta-evaluation) <sec-judge-eval>
