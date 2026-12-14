@@ -1,6 +1,20 @@
 #import "../metadata.typ": *
 #pagebreak()
 = #i18n("appendix-title", lang: option.lang) <sec:appendix>
+#set heading(numbering: "A.1")
+
+== Other aspects of judge evaluation <app-judge-eval>
+
+This section complements @sec-judge-eval with the aspects of judge evaluation that this project does not measure.
+
+=== Accuracy
+Researchers have found that when it comes to evaluate complexe tasks in coding, math or reasoning, LLMs tend to imitate the average human behaviour in this situation: voting for the most convaining answer. The JudgeBench benchmark shows that LLMs like GPT-4o or similar models are performing just better than randomness @tan2025judgebench.
+
+A major issue is also that a correlation has been found between the ability to answer a question and the ability to judge the answer. This means that strong LLMs are more likely to be good judges@krumdick2025nofreelabels.
+=== Reliability
+The quality of an LLMs judges choice is not relevant for a model changing his output throughout different runs @norman2026reliability. In other words, a model might be consistent in its judgments, but still have strong biases. As the other metrics, the reliability itself is not enough to evaluate the quality of a judge. An prepublished paper shows that having the same semantical answer but different wording can lead to different judgments in 1 out of 4 cases @yagubyan2026coinflip.
+=== Bias
+It is interesting and important to be able to measure bias of LLMs judges. The CALM framework which stands for "Comprehensive Assessment of Language Model Judge Bias" has been proposed to measure 12 key potential biases of LLMs judges @ye2024calm, listed in @tab-calm-biases.
 
 #figure(
   table(
@@ -23,10 +37,17 @@
   caption: [The 12 biases measured by the CALM framework. Adapted from @ye2024calm.],
 ) <tab-calm-biases>
 
+=== Robustness to adversarial attacks
+It is important to note that some LLMs are more robust to adversarial attacks than others. The paper "One token to Fool LLM-as-a-Judge" handles this topic and shows that a single token can be enough to fool a judge and make it choose the wrong answer. Some ansers containing ponctuation only like ":" or generic reasoning openers like "Let's solve this problem step by step" can lead to wrong evaluations @zhao2025onetoken.
+
+== Tracing architecture <app-tracing>
+
 #figure(
   drawio("./resources/img/tracing-architecture.drawio.svg", width: 70%),
   caption: [Tracing architecture. LiteLLM forwards telemetry to Langfuse via OTEL callback.],
 ) <fig-tracing-arch>
+
+== Stages rerun by DVC <app-dvc>
 
 #figure(
   table(
@@ -40,6 +61,8 @@
   ),
   caption: [Stages rerun by DVC depending on what a pull request changes.],
 ) <tab-dvc-reruns>
+
+== Example trace in Langfuse <app-langfuse>
 
 #figure(
   image("../resources/img/langfuse-capture.png", width: 90%),

@@ -28,18 +28,16 @@ The judge is adjusted on the train set and validated against the human labels of
 
 == Architecture <sec-architecture>
 
-@fig-architecture shows the 2 blocks of the system. The LLM service (Open WebUI, LiteLLM, vLLM, the model and its GPUs) and the MLOps stack were both set up during this project, but they are kept apart, because the team wants to keep the local LLM after the project, whereas the MLOps stack will be kept or not depending on its results.
+@fig-architecture shows the 2 blocks of the system. The LLM service (Open WebUI, LiteLLM, vLLM, the model and its GPUs) and the MLOps stack were both set up during this project. They are kept apart, so that the LLM service can stay after the project whatever becomes of the MLOps stack.
 
 #figure(
-  drawio("./resources/img/mlops.drawio.svg", width: 100%),
+  drawio("./resources/img/mlops.drawio.svg", width: 90%),
   caption: [Architecture: the MLOps stack added to the LLM service.],
 ) <fig-architecture>
 
-LiteLLM is the single entry point to the model. Every request goes through it, whether it comes from Open WebUI or from the API, and is traced to Langfuse without changing Open WebUI. The judge and the candidate also call the model through this entry point, so they use the same LiteLLM, vLLM and model as the users. They only skip Open WebUI, which is why the evaluation sends the system prompt and the generation parameters itself, as Open WebUI does for the users.
+LiteLLM is the single entry point to the model. Every request goes through it, from Open WebUI or from the API, and is traced to Langfuse. The judge and the candidate also call the model through LiteLLM, so they use the same model as the users. Since they skip Open WebUI, the evaluation sends the system prompt and the generation parameters itself.
 
-Langfuse holds both the traces and the annotation queue, so the cases are annotated where they were collected. Langfuse keeps changing, however, while an evaluation must be reproducible. The dataset is therefore frozen outside Langfuse when it is exported.
-
-The model, Langfuse and the evaluation runs stay on the team's GPU server, while the dataset and the results are stored in Git (@sec-design-choices).
+Langfuse holds both the traces and the annotation queue, so the cases are annotated where they were collected. Since Langfuse keeps changing and an evaluation must be reproducible, the dataset is frozen outside Langfuse when it is exported. The model, Langfuse and the evaluation runs stay on the team's GPU server, while the dataset and the results are stored in Git (@sec-design-choices).
 
 
 == Main design choices <sec-design-choices>
@@ -53,5 +51,5 @@ In addition to the loop and the architecture above, a few specific design choice
 
 The project relies on 2 simplifications to stay within its time frame.
 
-- *Same model for the judge.* The server serves a single model at a time, so the judge is the evaluated model itself, which exposes the evaluation to self-enhancement bias (@tab-calm-biases).
+- *Same model for the judge.* The server serves a single model at a time, so the judge is the evaluated model itself, which exposes the evaluation to self-enhancement bias (@tab-calm-biases, @app-judge-eval[Appendix]).
 - *Text instead of PDF.* The model always receives the document as text, never as a PDF, which keeps each case easy to version and export.
