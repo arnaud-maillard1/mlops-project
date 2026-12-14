@@ -55,6 +55,7 @@ layout: section
 #### Key points
 
 Written by the annotator **before** reading the summary (usually 4–5 per document). They make coverage objective: it is judged against them, not against what the judge thinks is important.
+To note is that, we did not have proper guidelines to how to properly make the annotations, which was not always consistent.
 
 </div>
 
