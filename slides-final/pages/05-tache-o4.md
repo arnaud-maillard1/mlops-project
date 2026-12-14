@@ -2,7 +2,7 @@
 layout: section
 ---
 
-# O4: Automated comparison
+# Automating evaluation and comparison in CI
 
 ---
 clicks: 4
