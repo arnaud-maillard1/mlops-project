@@ -43,13 +43,13 @@ We selected 30 open-access documents, with varied topics and lengths. They were 
 
 === Criteria and key points
 
-Quality is measured on criteria that can be verified against the document, not on style. Three binary criteria were defined, as Langfuse score configurations:
+Three binary, verifiable criteria were defined, as Langfuse score configurations (@sec-criteria discusses why binary criteria and how they are formulated in the judge's prompt):
 
 - *Coverage*: the summary contains each key point expected from the document.
 - *Fidelity*: every fact, number and conclusion of the summary appears in the document, without distortion.
 - *Length*: the summary is between 150 and 250 words (the format criterion).
 
-For each document, the annotator also writes the *key points* — the ideas a good summary must contain, e.g. the objective, the main result and the main limitation of the paper — before reading the model's answer (4 or 5 in most of our cases, between 2 and 7 overall). Coverage is judged against these key points, not against what the judge considers important, which keeps the criterion objective (@sec-design-choices).
+For each document, the annotator also writes the *key points* — the ideas a good summary must contain, e.g. the objective, the main result and the main limitation of the paper — before reading the model's answer (4 or 5 in most of our cases, between 2 and 7 overall). Coverage is judged against these key points (@sec-criteria, @sec-design-choices).
 
 === Annotation in Langfuse
 
