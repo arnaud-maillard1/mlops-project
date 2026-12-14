@@ -51,5 +51,5 @@ In addition to the loop and the architecture above, a few specific design choice
 
 The project relies on 2 simplifications to stay within its time frame.
 
-- *Same model for the judge.* The server serves a single model at a time, so the judge is the evaluated model itself, which exposes the evaluation to self-enhancement bias (@tab-calm-biases, @app-judge-eval[Appendix]).
+- *Same model for the judge.* The server serves a single model at a time, so the judge is the evaluated model itself, which exposes the evaluation to self-enhancement bias (@tab-calm-biases).
 - *Text instead of PDF.* The model always receives the document as text, never as a PDF, which keeps each case easy to version and export.

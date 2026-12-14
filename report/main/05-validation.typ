@@ -84,7 +84,7 @@ With 16 cases, the confidence intervals are wide. The true kappa of fidelity may
 
 The raw agreement shows why kappa is needed. On fidelity, the judge and the humans agree on 14 of the 16 cases (88%), but the humans mark 12 of the 16 summaries as faithful (75%, @tab-o3-confusion). A judge that always answers true would therefore already reach 75%. Kappa removes this part due to chance and gives 0.60.
 
-The errors of the judge all go in the same direction. On fidelity, it accepts 2 summaries that the humans rejected and never rejects a summary that they accepted (@tab-o3-confusion). This leniency is consistent with self-enhancement bias (@tab-calm-biases, @app-judge-eval[Appendix]), since the judge is the model that wrote the summaries (@sec-design-choices). With 2 cases, it remains an observation rather than a measured bias.
+The errors of the judge all go in the same direction. On fidelity, it accepts 2 summaries that the humans rejected and never rejects a summary that they accepted (@tab-o3-confusion). This leniency is consistent with self-enhancement bias (@tab-calm-biases), since the judge is the model that wrote the summaries (@sec-design-choices). With 2 cases, it remains an observation rather than a measured bias.
 
 On coverage, the judge agrees with the humans about as much as the 2 annotators agree with each other, with a kappa of 0.67 against 0.63 (@tab-o2-kappa). The agreement between annotators is a ceiling for the judge, which cannot do much better without more precise rules for writing the key points.
 

@@ -9,13 +9,13 @@ We have illustrated in this report that the improvement loop runs end to end: re
 
 #figure(
   table(
-    columns: (auto, 1fr, auto),
+    columns: (0.8fr, 2fr, auto),
     align: (left, left, center),
     table.header([*Objective*], [*Result*], [*Status*]),
-    [O1 Traceability], [40/40 requests traced, p50 = 4.55 s, p95 = 5.35 s], [Achieved],
-    [O2 Annotated dataset], [45 of 60 cases; inter-annotator κ from 0.63 to 1.00], [Partly],
-    [O3 Reliable judge], [κ from 0.60 to 1.00 against human labels on 16 validation cases], [Achieved],
-    [O4 Automated comparison], [pass rate and p-value reported on every PR; summary-v2 merged (19% → 88%, p = 0.001)], [Achieved],
+    [O1], [40/40 requests traced, p50 = 4.55 s, p95 = 5.35 s], [Achieved],
+    [O2], [45 of 60 cases; inter-annotator κ from 0.63 to 1.00], [Partly],
+    [O3], [κ from 0.60 to 1.00 against human labels on 16 validation cases], [Achieved],
+    [O4], [pass rate and p-value reported on every PR; summary-v2 merged (19% → 88%, p = 0.001)], [Achieved],
   ),
   caption: [Objectives and their status (@sec-objectives).],
 ) <tab-conclusion-objectives>

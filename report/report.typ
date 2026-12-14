@@ -31,7 +31,7 @@
 // Two-column layout, like a scientific paper, to fit the 8-page limit
 #set page(margin: 1.5cm, columns: 2)
 #set columns(gutter: 0.6cm)
-#set text(size: 10pt)
+#set text(size: 10.1pt)
 
 // Inline heading numbers: the template puts them in the margin, which overlaps the gutter
 #let hnum(it) = if it.numbering != none { numbering(it.numbering, ..counter(heading).at(it.location())) + h(0.5em) }
@@ -44,7 +44,7 @@
 #include "./main/03-design.typ"
 #include "./main/04-implementation.typ"
 #include "./main/05-validation.typ"
-#pagebreak()
+//#pagebreak()
 #include "./main/06-conclusion.typ"
 
 //#heading(numbering:none, outlined: false)[] <sec:end>
