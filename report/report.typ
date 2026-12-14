@@ -28,15 +28,29 @@
 //-------------------------------------
 // Content
 //
-#set page(margin: (left: 2.5cm, rest: 2cm)) // smaller than the template to fit the 8-page limit
+// Two-column layout, like a scientific paper, to fit the 8-page limit
+#set page(margin: 1.5cm, columns: 2)
+#set columns(gutter: 0.6cm)
+#set text(size: 10pt)
+
+// Inline heading numbers: the template puts them in the margin, which overlaps the gutter
+#let hnum(it) = if it.numbering != none { numbering(it.numbering, ..counter(heading).at(it.location())) + h(0.5em) }
+#show heading.where(level: 1): it => block(above: 1.4em, below: 0.8em, text(size: 14pt, weight: "bold")[#hnum(it)#it.body])
+#show heading.where(level: 2): it => block(above: 1.2em, below: 0.7em, text(size: 11pt, weight: "bold")[#hnum(it)#it.body])
+#show heading.where(level: 3): it => block(above: 1em, below: 0.6em, text(size: 10pt, weight: "bold", style: "italic")[#hnum(it)#it.body])
+
 #include "./main/01-intro.typ"
 #include "./main/02-state-of-the-art.typ"
 #include "./main/03-design.typ"
 #include "./main/04-implementation.typ"
 #include "./main/05-validation.typ"
+#pagebreak()
 #include "./main/06-conclusion.typ"
 
 //#heading(numbering:none, outlined: false)[] <sec:end>
+
+// Bibliography and appendix in one column
+#set page(columns: 1)
 
 //-------------------------------------
 // Glossary

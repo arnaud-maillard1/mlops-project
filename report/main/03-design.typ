@@ -10,8 +10,8 @@ This chapter describes the improvement loop of the LLM configuration for our use
 
 The goal is to improve the configuration of the LLM continuously, on evidence rather than intuition. @fig-improvement-loop shows the 2 loops that serve this goal.
 
-#figure(
-  drawio("./resources/img/improvement-loop.drawio.svg", width: 90%),
+#figure(placement: top, scope: "parent", // spans both columns
+  drawio("./resources/img/improvement-loop.drawio.svg", width: 85%),
   caption: [Improvement loop. The cycle in the centre runs for each pull request; the steps on the right only for a new dataset version.],
 ) <fig-improvement-loop>
 
@@ -30,8 +30,8 @@ The judge is adjusted on the train set and validated against the human labels of
 
 @fig-architecture shows the 2 blocks of the system. The LLM service (Open WebUI, LiteLLM, vLLM, the model and its GPUs) and the MLOps stack were both set up during this project. They are kept apart, so that the LLM service can stay after the project whatever becomes of the MLOps stack.
 
-#figure(
-  drawio("./resources/img/mlops.drawio.svg", width: 90%),
+#figure(placement: top, scope: "parent", // spans both columns
+  drawio("./resources/img/mlops.drawio.svg", width: 85%),
   caption: [Architecture: the MLOps stack added to the LLM service.],
 ) <fig-architecture>
 

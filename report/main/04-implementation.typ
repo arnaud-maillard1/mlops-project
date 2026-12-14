@@ -61,8 +61,8 @@ Two versions were exported: v1 (29 cases: 19 train, 10 validation) and v2 (45 ca
 
 A configuration is a single file, `params.yaml`, with a section per concern. `generation` holds the settings sent with each request (system prompt, temperature, reasoning, maximum length), `judge` holds the prompt and settings of the judge, `dataset` names the frozen dataset version (@sec-dataset), and `model` names the served model. Each stage of @fig-eval-pipeline reads only the section written in its box.
 
-#figure(
-  drawio("./resources/img/eval-pipeline.drawio.svg", width: 100%),
+#figure(placement: top, scope: "parent", // spans both columns
+  drawio("./resources/img/eval-pipeline.drawio.svg", width: 70%),
   caption: [Evaluation pipeline. Its stages are declared in DVC, which reruns only those whose inputs changed.],
 ) <fig-eval-pipeline>
 
@@ -95,7 +95,7 @@ The workflow compares each new result with the stored production result for the 
 
 The workflow posts a comment on the pull request and commits the results and `dvc.lock` to the branch. The folder `results/pr<N>_<version>/` holds the metrics and the report. It also holds a manifest that records the commits, the served model and the workflow run. Pull requests are squash-merged, so the configuration and the results that justify it land in the same commit on `main`. These results then become the baseline for future comparisons. The repository file `docs/ci-cd.md` gives the full details.
 
-#figure(
-  drawio("./resources/img/ci-workflow.drawio.svg", width: 100%),
+#figure(placement: top, scope: "parent", // spans both columns
+  drawio("./resources/img/ci-workflow.drawio.svg", width: 85%),
   caption: [CI workflow run on every pull request to `main`.],
 ) <fig-ci-workflow>
