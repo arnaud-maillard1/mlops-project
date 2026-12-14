@@ -18,16 +18,12 @@ Building on the existing local LLM service, we implemented a request tracing mec
 - *Redis* for caching
 - *ClickHouse* for analytical trace storage (latency, request counts, etc.)
 
-The callback activation is optional and only enabled when the `compose.tracing.yaml` file from the `infra/mlops` folder is used. In this project, Langfuse traces the following data:
+@fig-tracing-arch (@sec:appendix[Appendix]) shows this setup. The callback activation is optional and only enabled when the `compose.tracing.yaml` file from the `infra/mlops` folder is used. In this project, Langfuse traces the following data:
 
 - *P50 and P95 latency* of summarization requests with 4 simulated users
 - *Request content*: summarization prompts and generated summaries (including system prompts not displayed to the user)
 - *Trace ID* of each request to link them to the annotated dataset and judge evaluation
 - Optional *tags* added to requests to identify those dedicated to judge/human evaluation or latency testing
-#figure(
-  drawio("./resources/img/tracing-architecture.drawio.svg", width: 70%),
-  caption: [Tracing architecture. LiteLLM forwards telemetry to Langfuse via OTEL callback.],
-) <fig-tracing-arch>
 
 == Dataset <sec-dataset>
 
@@ -66,7 +62,7 @@ Two versions were exported: v1 (29 cases: 19 train, 10 validation) and v2 (45 ca
 A configuration is a single file, `params.yaml`, with a section per concern. `generation` holds the settings sent with each request (system prompt, temperature, reasoning, maximum length), `judge` holds the prompt and settings of the judge, `dataset` names the frozen dataset version (@sec-dataset), and `model` names the served model. Each stage of @fig-eval-pipeline reads only the section written in its box.
 
 #figure(
-  drawio("./resources/img/eval-pipeline.drawio.svg", width: 70%),
+  drawio("./resources/img/eval-pipeline.drawio.svg", width: 100%),
   caption: [Evaluation pipeline. Its stages are declared in DVC, which reruns only those whose inputs changed.],
 ) <fig-eval-pipeline>
 
@@ -76,20 +72,8 @@ The pipeline only reads the validation set, and the arrows of @fig-eval-pipeline
 - *Judge* grades each summary in a single call and answers in JSON with a boolean per criterion. For fidelity, it must quote the passage of the document behind each statement. For length, the code counts the words and gives the count to the judge, since an LLM counts words poorly.
 - *Validate the judge* has the judge grade the annotated answers instead of the generated ones, and compares its verdicts with the human labels. It therefore does not depend on `generation`.
 
-DVC hashes the inputs of each stage and reruns only the stages whose inputs changed (@tab-dvc-reruns). Every output is committed to Git in `out/` with `dvc.lock`, so each summary and verdict of each run stays readable. On every pull request, the CI then compares the verdicts with those of the production version (@sec-ci).
+DVC hashes the inputs of each stage and reruns only the stages whose inputs changed, as summarised in @tab-dvc-reruns (@sec:appendix[Appendix]). Every output is committed to Git in `out/` with `dvc.lock`, so each summary and verdict of each run stays readable. On every pull request, the CI then compares the verdicts with those of the production version (@sec-ci).
 
-#figure(
-  table(
-    columns: (auto, 1fr, 1fr, 1fr),
-    align: (left, center, center, center),
-    table.header([*Change in the PR*], [*Validate the judge*], [*Generate*], [*Judge + score*]),
-    [`generation`], [reused], [rerun], [rerun],
-    [`judge`], [rerun], [reused], [rerun],
-    [`dataset`], [rerun], [rerun], [rerun],
-    [Evaluation code], table.cell(colspan: 3)[stages whose code changed],
-  ),
-  caption: [Stages rerun by DVC depending on what a pull request changes.],
-) <tab-dvc-reruns>
 
 === Metrics <sec-metrics>
 

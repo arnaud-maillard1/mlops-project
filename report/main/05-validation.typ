@@ -2,14 +2,13 @@
 
 = Results <chap-results>
 
-// Budget : environ 1,5 page. Une section par objectif SMART (voir @sec-objectives) :
-// atteint ou non, valeurs mesurées, écarts expliqués.
+The results come from 4 iterations of the improvement loop (@sec-improvement-loop), each one a pull request evaluated by the CI. 2 iterations built the dataset, until the judge could be validated on dataset v2 (@sec-results-o3). 2 iterations then changed the system prompt of the model (@sec-results-o4).
 
 == Traceability (O1) <sec-results-o1>
 
 *Target:* 100% of requests traced, P50 and P95 latency measured with 4 simulated users.
 
-The tracing infrastructure was validated with a load test sending 4 × 10 = 40 concurrent requests to the LLM service. All requests were successfully traced in Langfuse (100% coverage). Latency percentiles were retrieved via the Langfuse Metrics API.
+The tracing infrastructure was validated with a load test sending 4 × 10 = 40 concurrent requests to the LLM service. All requests were successfully traced in Langfuse (100% coverage), as in the example of @fig-langfuse-trace (@sec:appendix[Appendix]). Latency percentiles were retrieved via the Langfuse Metrics API.
 
 #figure(
   table(
@@ -25,10 +24,6 @@ The tracing infrastructure was validated with a load test sending 4 × 10 = 40 c
 
 The P95 latency represents the worst-case response time experienced by 95% of users. The gap between P50 and P95 indicates the variability under concurrent load. With only 40 samples, the confidence interval on these percentiles is relatively wide; a larger load test would be needed for production capacity planning.
 
-#figure(
-  image("../resources/img/langfuse-capture.png", width: 100%),
-  caption: [Example trace in the Langfuse interface showing request details, latency, and metadata.],
-) <fig-langfuse-trace>
 
 *Status: Achieved.* The tracing pipeline captures all requests with their configuration version and enables latency measurement under load.
 

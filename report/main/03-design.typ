@@ -11,7 +11,7 @@ This chapter describes the improvement loop of the LLM configuration for our use
 The goal is to improve the configuration of the LLM continuously, on evidence rather than intuition. @fig-improvement-loop shows the 2 loops that serve this goal.
 
 #figure(
-  drawio("./resources/img/improvement-loop.drawio.svg", width: 100%),
+  drawio("./resources/img/improvement-loop.drawio.svg", width: 90%),
   caption: [Improvement loop. The cycle in the centre runs for each pull request; the steps on the right only for a new dataset version.],
 ) <fig-improvement-loop>
 
