@@ -1,4 +1,12 @@
-# Conclusion: A working improvement loop
+---
+layout: section
+---
+
+# Conclusion
+
+---
+
+# A working improvement loop
 
 <div class="mt-8 grid items-center gap-y-5 gap-x-6 text-lg" style="grid-template-columns: 250px 1fr 120px">
   <div><strong>O1</strong> Traceability</div>
