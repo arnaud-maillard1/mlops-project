@@ -2,7 +2,7 @@
 layout: section
 ---
 
-# Automating evaluation and comparison in CI
+# 4 - Automating evaluation and comparison in CI
 
 ---
 clicks: 4
