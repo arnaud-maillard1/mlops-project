@@ -1,4 +1,12 @@
+---
+layout: section
+---
+
 # 1 - Tracing every request
+
+---
+
+# Tracing every request
 
 <div class="grid grid-cols-2 gap-12 mt-6 px-4">
 <div>
