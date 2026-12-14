@@ -17,9 +17,9 @@
 // Metadata of the document
 //
 #let doc = (
-  title: [MLOps project],
+  title: [MachLeData semester project],
   abbr: "Final report",
-  subtitle: [Continuous evaluation of LLM configurations with an LLM-as-a-judge],
+  subtitle: [Continuous evaluation of LLM configurations \ with an LLM-as-a-judge],
   url: "https://synd.hevs.io",
   logos: (
     tp_topleft: image("resources/img/hesso.png", height: 1.5cm),
@@ -63,7 +63,7 @@
     prof: "Prof.: Mr Chapuis, Mr Wolf",
     email: none,
     class: none,
-    semester: "Spring Semester 2026",
+    semester: "Autumn Semester 2026",
   ),
   keywords: ("Typst", "Template", "Report", "MSE", "HES-SO", "Computer Science"),
   version: "v0.2.0",
