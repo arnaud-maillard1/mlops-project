@@ -53,7 +53,9 @@ For each document, the annotator also writes the *key points* — the ideas a go
 
 === Annotation in Langfuse
 
-The traces were added to an annotation queue ("MLOPS") in Langfuse. Each case was annotated by hand in the Langfuse UI: a true/false score per criterion, and the key points as a list in the comment of the coverage score. A subset of 15 cases was annotated by two annotators, to measure the inter-annotator agreement (@sec-results-o2).
+The traces were added to an annotation queue ("MLOPS") in Langfuse. Each case was annotated by hand in the Langfuse UI: a true/false score per criterion, and the key points as a list in the comment of the coverage score. When several annotators scored the same case, the export keeps the oldest score per criterion, so the dataset labels always come from a single annotator.
+
+To check that the labels are reliable, 15 cases were annotated independently by a second annotator: `scripts/make_2nd_annotation_file.py` produced a separate file (`annotations_2.jsonl`, with a `labels_2` field) that the second annotator filled in the same queue. Cohen's kappa between the two annotators is then computed per criterion by `scripts/compute_kappa.py` (@sec-results-o2).
 
 === Frozen export and split
 

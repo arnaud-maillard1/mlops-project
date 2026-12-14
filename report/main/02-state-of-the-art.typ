@@ -50,6 +50,7 @@ In our use case, document summarisation, the criteria are binary and verifiable 
 Compared to human evaluation, an LLM judge is fast, cheap and scalable, and it can justify its verdict @gu2024survey. But it is also biased: it favors answers at certain positions, longer answers, and its own outputs (self-enhancement) @ye2024calm @zheng2023judging. Common mitigations are to swap the positions of the answers, add few-shot examples of good judgments, or ask for a chain of reasoning before the verdict @gu2024survey.
 
 In our project the judge is the same local model as the one being evaluated, so self-enhancement bias is expected. Since the server serves a single model at a time, we cannot remove the bias by using a different judge; instead we measure it: the judge is validated against human labels with Cohen's kappa, which we present in the next section, and is only used if it agrees with them.
+Also, we did not set up any particular guidelines for the human annotators to define the key points of the summaries, which may have led to some inconsistencies in the dataset. This is a limitation of our evaluation, since the judge is only as good as the human labels it is validated against.
 
 == Evaluating a judge (meta-evaluation) <sec-judge-eval>
 When it commes to evaluate the evaluator, the hard task begins: how to properly measure the ability of a LLM to judge reponses ?
@@ -59,9 +60,9 @@ This has been the main metric since 2023 and the first papers on the topic. A re
 
 $ kappa = (p_o - p_e) / (1 - p_e) $
 
-where $p_o$ is the observed agreement and $p_e$ is the expected agreement by chance.
+where $p_o$ is the observed agreement and $p_e$ is the expected agreement by chance. κ is conventionally read on a scale from 0 (chance) to 1 (perfect): below 0.4 poor to fair, 0.4–0.6 moderate, 0.6–0.8 substantial, above 0.8 almost perfect @norman2026reliability.
 
-An audit has raised the question "what is the best answer" when evaluating an LLM judge. The results show that expert anotators and grand public anotators have a divergence of 23.6% regarding the opinion on the correctness of an answer @jha2026whose. This shows that the evaluation of a judge is not triavial since humans themselves do not agree on the correctness of an answer.
+An audit has raised the question "what is the best answer" when evaluating an LLM judge. The results show that expert anotators and grand public anotators have a divergence of 23.6% regarding the opinion on the correctness of an answer @jha2026whose. This shows that the evaluation of a judge is not triavial since humans themselves do not agree on the correctness of an answer. This is why, in our project, a subset of the dataset is double-annotated by two annotators and their agreement is measured with kappa before the labels are used to validate the judge (@sec-dataset, @sec-results-o2).
 
 === Accuracy
 Researchers have found that when it comes to evaluate complexe tasks in coding, math or reasoning, LLMs tend to imitate the average human behaviour in this situation: voting for the most convaining answer. The JudgeBench benchmark shows that LLMs like GPT-4o or similar models are performing just better than randomness @tan2025judgebench.
