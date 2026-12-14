@@ -15,15 +15,15 @@ export:
   withClicks: false
 ---
 
-<div class="text-5xl font-semibold text-[#00609c]">LLM-as-a-Judge</div>
-<div class="text-3xl mt-4">in a monitoring LLM pipeline</div>
-<div class="mt-8 text-sm opacity-70">
+<div class="text-7xl font-semibold text-[#00609c]">LLM-as-a-Judge</div>
+<div class="text-4xl mt-6">in a monitoring LLM pipeline</div>
+<div class="mt-12 text-xl opacity-70">
 David Bekri, Hugo Huart, Arnaud Maillard & Robin Zweifel
 
 </div>
 
 ---
-src: ./pages/01-theory-recap.md
+src: ./pages/01-existing-stack.md
 ---
 
 ---

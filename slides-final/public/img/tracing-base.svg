@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 120">
+  <!-- User/App -->
+  <rect x="10" y="50" width="100" height="50" rx="8" fill="#fff2cc" stroke="#d6b656" stroke-width="2"/>
+  <text x="60" y="80" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" fill="#1a1a1a">App / User</text>
+
+  <!-- Arrow 1 -->
+  <line x1="110" y1="75" x2="155" y2="75" stroke="#444" stroke-width="2"/>
+  <polygon points="155,70 165,75 155,80" fill="#444"/>
+
+  <!-- LiteLLM -->
+  <rect x="165" y="50" width="100" height="50" rx="8" fill="#dae8fc" stroke="#6c8ebf" stroke-width="2"/>
+  <text x="215" y="80" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" fill="#1a1a1a">LiteLLM</text>
+
+  <!-- Arrow 2 (to vLLM) -->
+  <line x1="265" y1="75" x2="310" y2="75" stroke="#444" stroke-width="2"/>
+  <polygon points="310,70 320,75 310,80" fill="#444"/>
+
+  <!-- vLLM -->
+  <rect x="320" y="50" width="70" height="50" rx="8" fill="#d5e8d4" stroke="#82b366" stroke-width="2"/>
+  <text x="355" y="80" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" fill="#1a1a1a">vLLM</text>
+</svg>
