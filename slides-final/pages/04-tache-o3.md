@@ -219,14 +219,14 @@ Fidelity exactly at 0.60 → improvable
 <div v-click="3" class="p-2 rounded-lg bg-white border border-orange-200">
 
 **Too lenient?**<br>
-2 wrong accepts, 0 wrong rejects → same model as the generator
+2 wrong accepts, 0 wrong rejects → same model for judge and summary
 
 </div>
 
 <div v-click="4" class="p-2 rounded-lg bg-white border border-orange-200">
 
-**Only 16 cases**<br>
-Wide CI → passed, not proven
+**Reliable validation?**<br>
+Wide 95% CI → only 16 cases
 
 </div>
 
