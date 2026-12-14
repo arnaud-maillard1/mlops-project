@@ -28,6 +28,7 @@
 //-------------------------------------
 // Content
 //
+#set page(margin: (left: 2.5cm, rest: 2cm)) // smaller than the template to fit the 8-page limit
 #include "./main/01-intro.typ"
 #include "./main/02-state-of-the-art.typ"
 #include "./main/03-design.typ"
