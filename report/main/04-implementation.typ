@@ -35,11 +35,9 @@ The callback activation is optional and only enabled when the `compose.tracing.y
 // sélection et annotation dans Langfuse, cas exclus à l'export et meta.json, choix de la
 // version à la main dans params.yaml. Déjà dit : export figé et contenu d'un cas (3.1), split (3.3).
 
-The use case is document summarisation: open-access technical documents (scientific articles, research briefs, datasheets, policy reports) summarised in a few sentences. The dataset is built from traces of real summarisation requests, annotated in Langfuse, then frozen as a versioned export.
-
 === Documents and requests
 
-We selected 30 open-access documents, with varied topics and lengths. They were originally PDFs, converted to plain text (`.txt`) so they could be sent to the model, which only ever receives text (@sec-design-choices). They were then sent to the model by `eval/dataset/send_requests.py`, which calls LiteLLM with the `generation` settings of `params.yaml` and without the `eval` tag: the traces appear in Langfuse exactly like user traffic, so they can be annotated like any other request. Three different requests were used, to obtain summaries of varied lengths: "Summarize this document in a few sentences." (all 29 cases of v1, 29 of the 45 cases of v2), "Write a detailed summary of this document in 150 to 250 words." and "Summarize this document and explain its context and implications." (8 cases each in v2).
+We selected 30 open-access documents (scientific articles, research briefs, datasheets, policy reports), with varied topics and lengths. They were originally PDFs, converted to plain text (`.txt`) so they could be sent to the model, which only ever receives text. They were then sent to the model by `eval/dataset/send_requests.py`, which calls LiteLLM with the `generation` settings of `params.yaml` and without the `eval` tag: the traces appear in Langfuse exactly like user traffic, so they can be annotated like any other request. Three different requests were used, to obtain summaries of varied lengths: "Summarize this document in a few sentences.", "Write a detailed summary of this document in 150 to 250 words." and "Summarize this document and explain its context and implications." Some documents were sent with several of these requests, so the dataset holds more cases than documents.
 
 === Criteria and key points
 
@@ -61,7 +59,7 @@ To check that the labels are reliable, 15 cases were annotated independently by 
 
 `eval/dataset/export.py` reads the annotated queue through the Langfuse API and writes a frozen folder `datasets/<version>/`: a version is never overwritten, a new one gets a new name. Cases missing a label or key points are excluded and recorded with their reason in `meta.json`, together with the provenance, the split rule and the sha256 of `val.jsonl`. The train/validation split is stable: it depends only on the sha256 of the document text (30% in validation), so a document never changes side from one version to the next, and the judge is never validated on a document it was tuned on.
 
-Two versions were exported: v1 (29 cases: 19 train, 10 validation) and v2 (45 cases: 29 train, 16 validation), each time with one trace excluded for a missing `length` label. Using a version is a separate, manual decision: its name and the val hash are copied into `params.yaml`, and the CI checks that hash before each run.
+Two versions were exported: v1 (29 cases: 19 train, 10 validation) and v2 (45 cases: 29 train, 16 validation — more cases than documents, since some were sent several times), each time with one trace excluded for a missing `length` label. Using a version is a separate, manual decision: its name and the val hash are copied into `params.yaml`, and the CI checks that hash before each run.
 
 == Evaluation <sec-evaluation>
 
